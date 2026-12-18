@@ -61,7 +61,17 @@ export function navigate(view, subtab) {
   }
 
   const topTitle = document.getElementById('topbar-center-title');
-  if (topTitle) topTitle.classList.toggle('hidden', view !== 'horario');
+  if (topTitle) {
+    const strong = topTitle.querySelector('strong');
+    const viewTitles = {
+      inicio: 'Inicio',
+      horario: 'Horario / Calendario',
+    };
+    const h1 = target ? target.querySelector('.page-head h1') : null;
+    const titleText = viewTitles[view] || (h1 ? h1.textContent.trim() : '');
+    if (strong) strong.textContent = titleText;
+    topTitle.classList.toggle('hidden', !titleText);
+  }
 
   if (view.startsWith('qf-')) window.renderQF();
   if (view === 'horario') window.renderHorario();

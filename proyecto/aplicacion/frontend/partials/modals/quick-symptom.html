@@ -1,27 +1,132 @@
 <div id="modal-quick-symptom" class="modal-backdrop" onclick="if(event.target.id==='modal-quick-symptom') closeModalById('modal-quick-symptom')">
-    <div class="modal-dialog modal-med" role="dialog" aria-modal="true" aria-labelledby="quick-sym-title">
-      <div class="modal-head">
+    <div class="modal-dialog modal-med modal-sym" role="dialog" aria-modal="true" aria-labelledby="quick-sym-title">
+      <div class="modal-head sym-modal-head">
         <div>
-          <h2 id="quick-sym-title">Registrar síntoma</h2>
-          <p class="modal-sub">Lleva un registro de cómo te sientes para tu seguimiento.</p>
+          <h2 id="quick-sym-title">¿Dónde sientes el síntoma?</h2>
+          <p class="modal-sub" id="qs-modal-sub">Toca una zona en el cuerpo para ver los síntomas asociados.</p>
         </div>
         <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModalById('modal-quick-symptom')">×</button>
       </div>
-      <form onsubmit="saveQuickSymptom(event)">
-        <div class="field"><label for="qs-desc">¿Qué síntoma presentas?</label><input id="qs-desc" type="text" placeholder="Ej. Mareo leve o erupción en la piel" required /></div>
-        <div class="field">
-          <label for="qs-med">¿Ocurrió después de tomar algún medicamento?</label>
-          <select id="qs-med"></select>
+
+      <form onsubmit="saveQuickSymptom(event)" class="sym-form">
+        <input type="hidden" id="qs-body-part" value="" />
+        <input type="hidden" id="qs-sex" value="female" />
+        <input type="hidden" id="qs-side" value="Frente" />
+        <input type="hidden" id="qs-selected-symptom" value="" />
+
+        <!-- PASO 1: Cuerpo grande + síntomas asociados a la zona -->
+        <div id="qs-step-1" class="sym-step">
+          <div class="sym-body-stage">
+            <div class="sym-stage-controls">
+              <button type="button" id="qs-sex-switch" class="sym-sex-switch" role="switch" aria-checked="false" onclick="toggleBodyModel()" title="Cambiar modelo femenino / masculino" aria-label="Cambiar entre modelo femenino y masculino">
+                <span class="sym-sex-thumb" aria-hidden="true"></span>
+                <span class="sym-sex-opt active" data-sex-lbl="female">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="8" r="4"/><path d="M12 12v8"/><path d="M9 17h6"/></svg>
+                </span>
+                <span class="sym-sex-opt" data-sex-lbl="male">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="10" cy="14" r="4"/><path d="M13 11l6-6"/><path d="M15 5h4v4"/></svg>
+                </span>
+              </button>
+              <button type="button" class="sym-ctrl-btn sym-ctrl-single" id="qs-side-btn" onclick="toggleBodySide()" title="Cambiar Frente / Espalda" aria-label="Cambiar Frente o Espalda">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span id="qs-side-txt">Frente</span>
+              </button>
+            </div>
+
+            <button type="button" class="sym-general-pill" data-zone="Piel / General" onclick="selectBodyZone('Piel / General')">
+              Síntoma general / piel
+            </button>
+
+            <div class="sym-body-figure">
+              <img id="qs-body-img" src="assets/img/body-female-3d.png" alt="Modelo corporal interactivo" class="sym-body-img" />
+              <button type="button" class="body-hotspot" data-zone="Cabeza" style="top:8.5%; left:50%;" onclick="selectBodyZone('Cabeza')" aria-label="Cabeza" title="Cabeza"></button>
+              <button type="button" class="body-hotspot" data-zone="Cuello" style="top:16.5%; left:50%;" onclick="selectBodyZone('Cuello')" aria-label="Cuello" title="Cuello"></button>
+              <button type="button" class="body-hotspot" data-zone="Hombros" style="top:21.5%; left:32%;" onclick="selectBodyZone('Hombros')" aria-label="Hombro izquierdo" title="Hombros"></button>
+              <button type="button" class="body-hotspot" data-zone="Hombros" style="top:21.5%; left:68%;" onclick="selectBodyZone('Hombros')" aria-label="Hombro derecho" title="Hombros"></button>
+              <button type="button" class="body-hotspot" data-zone="Pecho" data-front="Pecho" data-back="Espalda alta" style="top:27%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Pecho / Espalda alta" title="Pecho / Espalda alta"></button>
+              <button type="button" class="body-hotspot" data-zone="Brazos" style="top:39%; left:21%;" onclick="selectBodyZone('Brazos')" aria-label="Brazo izquierdo" title="Brazos"></button>
+              <button type="button" class="body-hotspot" data-zone="Brazos" style="top:39%; left:79%;" onclick="selectBodyZone('Brazos')" aria-label="Brazo derecho" title="Brazos"></button>
+              <button type="button" class="body-hotspot" data-zone="Abdomen" data-front="Abdomen" data-back="Zona lumbar" style="top:40%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Abdomen / Zona lumbar" title="Abdomen / Zona lumbar"></button>
+              <button type="button" class="body-hotspot" data-zone="Cadera" data-front="Cadera" data-back="Glúteos / Cadera" style="top:50%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Cadera" title="Cadera"></button>
+              <button type="button" class="body-hotspot" data-zone="Piernas" style="top:70%; left:40%;" onclick="selectBodyZone('Piernas')" aria-label="Pierna izquierda" title="Piernas"></button>
+              <button type="button" class="body-hotspot" data-zone="Piernas" style="top:70%; left:60%;" onclick="selectBodyZone('Piernas')" aria-label="Pierna derecha" title="Piernas"></button>
+              <button type="button" class="body-hotspot" data-zone="Pies" style="top:91%; left:42%;" onclick="selectBodyZone('Pies')" aria-label="Pie izquierdo" title="Pies"></button>
+              <button type="button" class="body-hotspot" data-zone="Pies" style="top:91%; left:58%;" onclick="selectBodyZone('Pies')" aria-label="Pie derecho" title="Pies"></button>
+            </div>
+
+            <div class="sym-stage-hint" id="qs-stage-hint">
+              <div id="qs-zone-label" class="sym-hint-text">Toca una zona del cuerpo para elegir tu síntoma</div>
+              <div class="sym-hint-meta">
+                <span class="sym-hint-pill" id="qs-zone-badge">Sin zona</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel de síntomas asociados a la zona elegida -->
+          <div id="qs-zone-collapse" class="sym-collapse" aria-hidden="true">
+            <div class="sym-collapse-inner">
+              <div id="qs-zone-panel" class="sym-zone-panel">
+                <div class="sym-zone-panel-head">
+                  <div>
+                    <span class="sym-zone-eyebrow">ZONA SELECCIONADA</span>
+                    <strong id="qs-zone-panel-title">Cabeza</strong>
+                  </div>
+                  <button type="button" class="sym-clear-zone-btn" onclick="selectBodyZone('')">Cambiar zona</button>
+                </div>
+
+                <div id="qs-zone-symptoms" class="sym-qual-chips"></div>
+
+                <div id="qs-other-collapse" class="sym-collapse" aria-hidden="true">
+                  <div class="sym-collapse-inner">
+                    <div id="qs-other-box" class="sym-other-box">
+                      <label for="qs-desc">Describe o dicta tu síntoma</label>
+                      <div class="sym-compose-bar">
+                        <input id="qs-desc" type="text" class="sym-compose-input" placeholder="Escribe o toca el micrófono para hablar..." oninput="syncOtherSymptomText()" />
+                        <button type="button" id="qs-mic-btn" class="sym-mic-btn" onclick="toggleSymptomVoice()" title="Hablar sobre el síntoma" aria-label="Dictar síntoma por voz">
+                          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        </button>
+                      </div>
+                      <div id="qs-voice-status" class="field-hint hidden"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sym-step-actions">
+                  <button type="button" id="qs-next-btn" class="btn btn-teal" onclick="goToSymptomStep(2)" disabled>Continuar →</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="qs-photo">Fotografía (opcional, si es un síntoma visible)</label>
-          <input id="qs-photo" type="file" accept="image/*" capture="environment" onchange="previewSymptomPhoto(this)" />
-          <div id="qs-photo-preview" class="sym-photo-preview hidden"></div>
-        </div>
-        <div id="qs-feedback" class="status-box"></div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeModalById('modal-quick-symptom')">Cancelar</button>
-          <button type="submit" class="btn btn-teal">Guardar síntoma</button>
+
+        <!-- PASO 2: ¿Después de un medicamento? + Evidencia fotográfica -->
+        <div id="qs-step-2" class="sym-step hidden">
+          <div class="sym-summary-card">
+            <span class="sym-summary-zone" id="qs-summary-zone">Zona</span>
+            <strong class="sym-summary-symptom" id="qs-summary-symptom">Síntoma</strong>
+          </div>
+
+          <div class="field">
+            <label for="qs-med">¿Apareció después de tomar algún medicamento?</label>
+            <select id="qs-med"></select>
+          </div>
+
+          <div class="field">
+            <label for="qs-photo">¿Quieres tomar evidencia fotográfica si es visible? (opcional)</label>
+            <label for="qs-photo" class="sym-photo-drop">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Tomar foto o adjuntar imagen</span>
+            </label>
+            <input id="qs-photo" class="hidden" type="file" accept="image/*" capture="environment" onchange="previewSymptomPhoto(this)" />
+            <div id="qs-photo-preview" class="sym-photo-preview hidden"></div>
+          </div>
+
+          <div id="qs-feedback" class="status-box"></div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="goToSymptomStep(1)">← Volver</button>
+            <button type="submit" class="btn btn-teal">Guardar síntoma</button>
+          </div>
         </div>
       </form>
     </div>

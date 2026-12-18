@@ -1,12 +1,90 @@
 /* Vista Documentos médicos y visor clínico modal */
 import { DOCS_DATA } from '../core/state.js';
 import { buildLabSummaryHtml } from '../components/lab-summary.js';
+let activeDocTag = '';
+
+function buildDocTagMenu() {
+  const wrap = document.getElementById('doc-filter-options');
+  if (!wrap) return;
+  const counts = new Map();
+  DOCS_DATA.forEach(d => {
+    const tag = d.tipo || 'Documento';
+    counts.set(tag, { count: (counts.get(tag)?.count || 0) + 1, tone: d.tone || 'pill-neutral' });
+  });
+
+  const allActive = !activeDocTag;
+  const itemsHtml = [`
+    <button type="button" class="doc-filter-opt ${allActive ? 'active' : ''}" onclick="setDocTagFilter('')">
+      <span>Todas las etiquetas</span>
+      <span class="doc-filter-count">${DOCS_DATA.length}</span>
+    </button>
+  `];
+
+  counts.forEach((info, tag) => {
+    const isAct = activeDocTag === tag;
+    itemsHtml.push(`
+      <button type="button" class="doc-filter-opt ${isAct ? 'active' : ''}" onclick="setDocTagFilter('${tag.replace(/'/g, "\\'")}')">
+        <span class="pill ${info.tone} doc-type-pill">${tag}</span>
+        <span class="doc-filter-count">${info.count}</span>
+      </button>
+    `);
+  });
+  wrap.innerHTML = itemsHtml.join('');
+}
+
+export function toggleDocTagMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById('doc-filter-popover');
+  const btn = document.getElementById('doc-filter-btn');
+  if (!pop) return;
+  const wasOpen = pop.classList.contains('open');
+  window.closePopovers();
+  if (!wasOpen) {
+    buildDocTagMenu();
+    pop.classList.add('open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+export function setDocTagFilter(tag) {
+  activeDocTag = tag || '';
+  const btn = document.getElementById('doc-filter-btn');
+  const lbl = document.getElementById('doc-filter-label');
+  if (btn) btn.classList.toggle('active', Boolean(activeDocTag));
+  if (lbl) {
+    lbl.textContent = activeDocTag;
+    lbl.classList.toggle('hidden', !activeDocTag);
+  }
+  window.closePopovers();
+  renderDocs();
+}
+
+export function clearDocFilters() {
+  const inp = document.getElementById('doc-search');
+  if (inp) inp.value = '';
+  setDocTagFilter('');
+}
+
 export function renderDocs() {
   const q = (document.getElementById('doc-search')?.value || '').trim().toLowerCase();
   const list = document.getElementById('docs-list');
+  if (!list) return;
   const items = DOCS_DATA
     .map((d, idx) => ({ d, idx }))
-    .filter(({ d }) => !q || d.title.toLowerCase().includes(q) || d.sub.toLowerCase().includes(q) || (d.tipo || '').toLowerCase().includes(q));
+    .filter(({ d }) => {
+      const tag = d.tipo || 'Documento';
+      if (activeDocTag && tag !== activeDocTag) return false;
+      return !q || d.title.toLowerCase().includes(q) || d.sub.toLowerCase().includes(q) || tag.toLowerCase().includes(q);
+    });
+
+  if (!items.length) {
+    list.innerHTML = `
+      <div class="doc-empty-state">
+        <span>No hay documentos que coincidan con el filtro.</span>
+        <button type="button" class="btn btn-sm" onclick="clearDocFilters()">Limpiar filtro</button>
+      </div>`;
+    return;
+  }
 
   list.innerHTML = items.map(({ d, idx }) => `
     <div class="list-row doc-row" role="button" tabindex="0" onclick="openDocViewer(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocViewer(${idx});}">

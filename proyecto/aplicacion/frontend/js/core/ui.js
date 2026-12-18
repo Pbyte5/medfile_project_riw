@@ -23,6 +23,10 @@ export function cerrarMenus() {
 export function closePopovers() {
   const pop = document.getElementById('notif-popover');
   if (pop) pop.classList.remove('open');
+  const docPop = document.getElementById('doc-filter-popover');
+  if (docPop) docPop.classList.remove('open');
+  const docBtn = document.getElementById('doc-filter-btn');
+  if (docBtn) docBtn.setAttribute('aria-expanded', 'false');
   cerrarMenus();
 }
 

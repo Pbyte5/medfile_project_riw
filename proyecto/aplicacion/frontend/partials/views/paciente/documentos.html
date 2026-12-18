@@ -1,21 +1,27 @@
 <section id="view-documentos" class="view-panel">
           <div class="page-head compact">
             <div>
-              <h1>Documentos médicos</h1>
-              <p class="page-sub">Consulta de solo lectura de registros institucionales importados.</p>
+              <h1>Documentos</h1>
             </div>
-          </div>
-          <div class="info-banner">
-            <span>ℹ</span>
-            <span>Integración de solo lectura: MedFiles no crea, edita ni cancela registros institucionales.</span>
           </div>
           <div class="card">
             <div class="card-head">
-              <h2>Documentos recuperados</h2>
-              <div class="search-wrap">
+              <div class="search-wrap doc-search-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input id="doc-search" class="search-input" type="text" placeholder="Buscar documento..." oninput="renderDocs()" />
+                <button type="button" id="doc-filter-btn" class="doc-filter-btn" onclick="toggleDocTagMenu(event)" aria-label="Filtrar por etiqueta" aria-expanded="false" title="Filtrar por etiqueta">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  <span id="doc-filter-label" class="doc-filter-label hidden"></span>
+                </button>
+                <div id="doc-filter-popover" class="doc-filter-popover" onclick="event.stopPropagation()" role="menu" aria-label="Etiquetas de documentos">
+                  <div class="doc-filter-head">Filtrar por etiqueta</div>
+                  <div id="doc-filter-options" class="doc-filter-options"></div>
+                </div>
               </div>
+              <button type="button" class="btn btn-teal btn-sm doc-upload-btn" onclick="selectPlusAction('doc')">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Subir documento</span>
+              </button>
             </div>
             <div id="docs-list" class="row-list"></div>
           </div>

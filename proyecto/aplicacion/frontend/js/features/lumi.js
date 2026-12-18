@@ -4,17 +4,22 @@ export function setVoiceListeningState(active) {
   state.aiListening = active;
   const badge = document.getElementById('ai-voice-badge');
   const heroBtn = document.getElementById('ai-voice-hero-btn');
-  const heroLbl = document.getElementById('ai-voice-hero-lbl');
   const modePill = document.getElementById('ai-mode-voice');
   const modeLbl = document.getElementById('ai-mode-voice-lbl');
   const micBtn = document.getElementById('ai-mic-btn');
+  const inp = document.getElementById('ai-input');
 
   if (badge) badge.classList.toggle('listening', active);
-  if (heroBtn) heroBtn.classList.toggle('listening', active);
-  if (heroLbl) heroLbl.textContent = active ? 'Escuchando... toca para detener' : 'Toca para hablar con Lumi';
+  if (heroBtn) {
+    heroBtn.classList.toggle('listening', active);
+    const label = active ? 'Escuchando... toca para detener' : 'Toca para hablar con Philly';
+    heroBtn.title = label;
+    heroBtn.setAttribute('aria-label', label);
+  }
   if (modePill) modePill.classList.toggle('listening', active);
   if (modeLbl) modeLbl.textContent = active ? 'Escuchando...' : 'Escuchar';
   if (micBtn) micBtn.classList.toggle('listening', active);
+  if (inp) inp.placeholder = active ? 'Escuchando con Google Speech-to-Text...' : 'Habla o escribe tu consulta...';
 }
 
 export function toggleAI() {
@@ -45,34 +50,67 @@ export function toggleVoiceListening() {
   }
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    setVoiceListeningState(true);
-    appendAIBubble('Lumi', 'Escucha activa lista. Tu navegador no soporta micrófono directo en esta vista, pero puedes escribir o usar los accesos rápidos abajo.');
-    setTimeout(() => setVoiceListeningState(false), 1800);
+    appendAIBubble('Philly', 'El reconocimiento de voz de Google requiere Chrome, Edge o un navegador compatible. Puedes escribir tu consulta abajo.');
     return;
   }
   try {
-    state.aiRecognition = new SpeechRec();
-    state.aiRecognition.lang = currentLang === 'en' ? 'en-US' : 'es-CO';
-    state.aiRecognition.interimResults = false;
-    state.aiRecognition.maxAlternatives = 1;
-    state.aiRecognition.onresult = (event) => {
-      const transcript = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
-      setVoiceListeningState(false);
-      if (transcript.trim()) {
-        askAI(transcript.trim());
+    const rec = new SpeechRec();
+    const inp = document.getElementById('ai-input');
+    let finalBuffer = '';
+    let submitted = false;
+
+    rec.lang = state.lang === 'en' ? 'en-US' : 'es-CO';
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const txt = event.results[i][0]?.transcript || '';
+        if (event.results[i].isFinal) {
+          finalBuffer += txt + ' ';
+        } else {
+          interim += txt;
+        }
+      }
+      const combined = (finalBuffer + interim).trim();
+      if (inp) inp.value = combined;
+      if (finalBuffer.trim() && !submitted) {
+        submitted = true;
+        const query = finalBuffer.trim();
+        if (inp) inp.value = '';
+        setVoiceListeningState(false);
+        askAI(query);
       }
     };
-    state.aiRecognition.onerror = () => {
+
+    rec.onerror = (err) => {
       setVoiceListeningState(false);
-      appendAIBubble('Lumi', 'No pude captar el audio. Verifica el permiso del micrófono o escribe tu consulta.');
+      const code = err?.error || '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        appendAIBubble('Philly', 'Permiso de micrófono denegado. Habilítalo en tu navegador para hablar con Philly.');
+      } else if (code !== 'aborted') {
+        appendAIBubble('Philly', 'No pude captar el audio. Verifica tu micrófono o escribe tu consulta.');
+      }
     };
-    state.aiRecognition.onend = () => {
+
+    rec.onend = () => {
       setVoiceListeningState(false);
+      const pending = (finalBuffer || inp?.value || '').trim();
+      if (pending && !submitted) {
+        submitted = true;
+        if (inp) inp.value = '';
+        askAI(pending);
+      }
     };
+
+    state.aiRecognition = rec;
     setVoiceListeningState(true);
-    state.aiRecognition.start();
+    rec.start();
   } catch (_) {
     setVoiceListeningState(false);
+    appendAIBubble('Philly', 'No se pudo iniciar el reconocimiento de voz.');
   }
 }
 

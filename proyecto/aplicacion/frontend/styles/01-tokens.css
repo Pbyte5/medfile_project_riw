@@ -45,6 +45,20 @@
   --appt-border: rgba(255, 255, 255, 0.12);
   --appt-glow: 0 8px 20px rgba(9, 34, 66, 0.14);
 
+  /* Botón primario acuoso (base paleta Próxima cita) */
+  --btn-aqua-bg:
+    radial-gradient(circle at 50% 50%, rgba(13, 65, 122, 0.92) 0%, rgba(13, 65, 122, 0.45) 45%, rgba(13, 65, 122, 0) 72%),
+    radial-gradient(circle at 82% 18%, rgba(135, 220, 255, 0.56) 0%, rgba(135, 220, 255, 0) 44%),
+    radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0) 46%),
+    linear-gradient(135deg, #092447 0%, #0d417a 56%, #115396 100%);
+  --btn-aqua-hover-bg:
+    radial-gradient(circle at 50% 50%, rgba(9, 36, 71, 0.94) 0%, rgba(9, 36, 71, 0.48) 45%, rgba(9, 36, 71, 0) 72%),
+    radial-gradient(circle at 82% 18%, rgba(135, 220, 255, 0.64) 0%, rgba(135, 220, 255, 0) 46%),
+    radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.48) 0%, rgba(56, 189, 248, 0) 48%),
+    linear-gradient(135deg, #071a36 0%, #0a3463 56%, #0f4882 100%);
+  --btn-aqua-shadow: 0 10px 24px rgba(9, 36, 71, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.24);
+  --btn-aqua-hover-shadow: 0 12px 28px rgba(9, 36, 71, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+
   /* Semantic pills (pasteles suaves, contraste >= 4.5:1) */
   --ok-bg: #e9f4fc;
   --ok-text: #0d4a8a;
