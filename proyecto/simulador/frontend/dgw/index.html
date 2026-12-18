@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGW — Dinámica Gerencial | Simulador de Trazabilidad y Turnos</title>
+  <link rel="stylesheet" href="dgw.css" />
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: INICIAR SESIÓN (#/seguridad/inicio)                       -->
+  <!-- ===================================================================== -->
+  <section id="screen-login" class="auth-screen">
+    <div class="auth-card">
+      <div class="dg-logo-wrap" aria-label="Dinámica Gerencial">
+        <svg class="dg-logo-svg" viewBox="0 0 360 72" width="260" height="52" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87C540"/>
+              <stop offset="100%" stop-color="#3E8F1A"/>
+            </linearGradient>
+          </defs>
+          <!-- Stylized D frame -->
+          <path d="M12 10 h44 c18 0 28 10 28 24 s-10 24 -28 24 H12 Z M24 21 v26 h30 c11 0 17 -5 17 -13 s-6 -13 -17 -13 Z" fill="url(#dgGrad)"/>
+          <rect x="24" y="21" width="12" height="26" rx="2" fill="url(#dgGrad)" opacity="0.25"/>
+          <!-- INAMICA -->
+          <g fill="url(#dgGrad)" font-family="'Segoe UI', 'Raleway', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="2">
+            <text x="96" y="39">INAMICA</text>
+          </g>
+          <!-- GERENCIAL -->
+          <g fill="#4E4F52" font-family="'Segoe UI', 'Inter', Arial, sans-serif" font-weight="700" font-size="14" letter-spacing="4.2">
+            <text x="98" y="57">GERENCIAL</text>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Iniciar sesión</h1>
+
+      <form id="form-login" class="auth-form" autocomplete="off">
+        <div class="auth-input-group">
+          <input type="text" id="login-usuario" placeholder="Usuario" value="SYAC2" required />
+        </div>
+        <div class="auth-input-group">
+          <input type="password" id="login-clave" placeholder="Contraseña" value="••••••" required />
+        </div>
+        <div class="auth-input-group auth-role-row">
+          <label for="login-rol">Perfil de simulación:</label>
+          <select id="login-rol">
+            <option value="Enfermería">Enfermería</option>
+            <option value="Farmacia">Farmacia / Dispensación</option>
+            <option value="Médico">Médico Prescriptor</option>
+            <option value="Coordinador">Coordinador de Turnos</option>
+          </select>
+        </div>
+        <button type="submit" class="dg-btn-primary auth-submit">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Ingresar
+        </button>
+      </form>
+
+      <div class="auth-links">
+        <a href="#recuperar" id="link-recuperar">Recuperar contraseña</a>
+      </div>
+
+      <div class="auth-footer-strip">
+        <div class="auth-version">
+          <span>Versión: 2024 Upgrade: 08 Parche: 21.08.09</span>
+          <span class="auth-sim-badge">Réplica Simulador</span>
+        </div>
+        <div class="syac-logo-box" aria-label="SYAC">
+          <span>SYAC</span>
+        </div>
+      </div>
+
+      <p class="auth-hint">Modo simulación educativa: pulsa <strong>Ingresar</strong> para acceder con datos ficticios de prueba (o sincroniza con la API local).</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: INFORMACIÓN ASISTENCIAL (#/seguridad/asistencial)         -->
+  <!-- ===================================================================== -->
+  <section id="screen-asistencial" class="auth-screen hidden">
+    <div class="auth-card auth-card-wide">
+      <div class="dg-logo-wrap" aria-label="Dinámica Gerencial">
+        <svg class="dg-logo-svg" viewBox="0 0 360 72" width="240" height="48" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dgGradAsist" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87C540"/>
+              <stop offset="100%" stop-color="#3E8F1A"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 10 h44 c18 0 28 10 28 24 s-10 24 -28 24 H12 Z M24 21 v26 h30 c11 0 17 -5 17 -13 s-6 -13 -17 -13 Z" fill="url(#dgGradAsist)"/>
+          <g fill="url(#dgGradAsist)" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="2">
+            <text x="96" y="39">INAMICA</text>
+          </g>
+          <g fill="#4E4F52" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="14" letter-spacing="4.2">
+            <text x="98" y="57">GERENCIAL</text>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Información asistencial</h1>
+
+      <form id="form-asistencial" class="auth-form">
+        <div class="asistencial-block">
+          <p class="asistencial-label">En cual de las siguientes Áreas de Servicio desea trabajar?</p>
+          <div class="asistencial-radios">
+            <label class="dg-radio-row"><input type="radio" name="area-servicio" value="Consulta externa" /> <span>Consulta externa</span></label>
+            <label class="dg-radio-row"><input type="radio" name="area-servicio" value="Urgencias" checked /> <span>Urgencias</span></label>
+            <label class="dg-radio-row"><input type="radio" name="area-servicio" value="Hospitalización" /> <span>Hospitalización</span></label>
+          </div>
+        </div>
+
+        <div class="asistencial-block">
+          <p class="asistencial-label">Seleccione en que Centro de Atención desea trabajar?</p>
+          <div class="dg-search-input-wrap">
+            <input type="text" id="centro-buscar" placeholder="Buscar..." autocomplete="off" />
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <div id="centro-lista" class="centro-listbox" role="listbox" aria-label="Centros de atención"></div>
+        </div>
+
+        <button type="submit" class="dg-btn-primary auth-submit">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Continuar
+        </button>
+      </form>
+
+      <div class="auth-footer-strip">
+        <div class="auth-version">
+          <span>Versión: 2024 Upgrade: 08 Parche: 21.08.09</span>
+          <span class="auth-sim-badge">Réplica Simulador</span>
+        </div>
+        <div class="syac-logo-box"><span>SYAC</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHELL PRINCIPAL DGW / DGH                                             -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- BARRA LATERAL IZQUIERDA (oscuro #333333 como DGH) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <button id="btn-toggle-sidebar" class="sidebar-hamburger" title="Mostrar / ocultar menú" aria-label="Menú">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <span class="sidebar-brand-text">DGH</span>
+        <span class="sidebar-brand-sub" id="sidebar-env-tag" title="Simulador Dinámica Gerencial">SIM</span>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="#B8BFC4">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+        <div class="sidebar-user-info">
+          <span class="sidebar-username" id="sidebar-username">SYAC2</span>
+          <span class="sidebar-userrole" id="sidebar-userrole">Enfermería</span>
+        </div>
+        <button id="btn-logout" class="sidebar-logout" title="Cambiar perfil / cerrar sesión" aria-label="Cambiar perfil o salir">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-module-wrap">
+        <select id="sidebar-module-select" class="sidebar-module-select" aria-label="Seleccione un módulo">
+          <option value="hc">HISTORIAS CLÍNICAS</option>
+          <option value="farmacia">FARMACIA E INVENTARIOS</option>
+          <option value="turnos">DIGITURNO Y DISPENSACIÓN</option>
+          <option value="syac">MÓDULOS Y PROCESOS SYAC</option>
+        </select>
+      </div>
+
+      <div class="sidebar-search-wrap">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="sidebar-search" placeholder="Buscar" autocomplete="off" />
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav" aria-label="Menú principal"></nav>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="main-column">
+      <div id="main-content" class="main-content">
+
+        <!-- =============================================================== -->
+        <!-- VISTA: DASHBOARD / PROCESOS (frame_042.jpg)                     -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left">
+              <button class="dg-mini-btn btn-open-sidebar-inline" title="Menú" aria-label="Mostrar u ocultar menú">
+                <svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
+              <button class="dg-mini-btn" id="btn-dash-sync" title="Sincronizar con API Simulador">
+                <svg class="dg-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                Sincronizar API
+              </button>
+              <button class="dg-mini-btn" id="btn-dash-reset" title="Restablecer datos de demostración">
+                <svg class="dg-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                Reiniciar demo
+              </button>
+            </div>
+            <h2 class="dg-top-bar-title" id="dash-title">Historias Clínicas</h2>
+            <div class="dg-top-bar-right">
+              <span class="dg-shift-chip" id="dash-shift-badge">Turno 2 (13:00 - 19:00)</span>
+            </div>
+          </div>
+
+          <div class="dash-body">
+            <div class="dash-grid-layout">
+              <div class="dash-panel">
+                <h3 class="dash-section-heading">Procesos</h3>
+                <div class="dash-cards-grid" id="dash-process-cards"></div>
+                <button class="dash-add-link" id="btn-dash-add-shortcut">+ AGREGAR PROCESO / NUEVA ÓRDEN</button>
+              </div>
+
+              <div class="dash-kpi-panel">
+                <h3 class="dash-section-heading">Resumen Operativo del Turno</h3>
+                <div class="dash-kpi-grid" id="dash-kpi-grid"></div>
+                <div class="dash-quick-flow">
+                  <span class="dash-flow-label">Flujo de trazabilidad simulado:</span>
+                  <div class="dash-flow-steps">
+                    <button class="flow-pill" data-nav="historia">1. Formulación Médica</button>
+                    <span class="flow-arrow">→</span>
+                    <button class="flow-pill" data-nav="digiturno-registro">2. Digiturno</button>
+                    <span class="flow-arrow">→</span>
+                    <button class="flow-pill" data-nav="digiturno-llamado">3. Llamado / Ventanilla</button>
+                    <span class="flow-arrow">→</span>
+                    <button class="flow-pill" data-nav="farmacia">4. Despacho (Lote/Sum.)</button>
+                    <span class="flow-arrow">→</span>
+                    <button class="flow-pill" data-nav="enfermeria">5. Aplicación Enfermería</button>
+                    <span class="flow-arrow">→</span>
+                    <button class="flow-pill" data-nav="tablero-turnos">6. Tablero / Entrega Turno</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-watermark" aria-hidden="true">
+              <svg viewBox="0 0 360 72" width="320" height="64" xmlns="http://www.w3.org/2000/svg" opacity="0.88">
+                <defs>
+                  <linearGradient id="dgGradDash" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#87C540"/>
+                    <stop offset="100%" stop-color="#3E8F1A"/>
+                  </linearGradient>
+                </defs>
+                <path d="M12 10 h44 c18 0 28 10 28 24 s-10 24 -28 24 H12 Z M24 21 v26 h30 c11 0 17 -5 17 -13 s-6 -13 -17 -13 Z" fill="url(#dgGradDash)"/>
+                <g fill="url(#dgGradDash)" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="2">
+                  <text x="96" y="39">INAMICA</text>
+                </g>
+                <g fill="#4E4F52" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="14" letter-spacing="4.2">
+                  <text x="98" y="57">GERENCIAL</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA CENTRAL: REGISTRO DE ENFERMERÍA (RÉPLICA EXACTA DEL VIDEO)-->
+        <!-- =============================================================== -->
+        <section id="view-enfermeria" class="dg-view">
+          <!-- Barra superior gris DGW -->
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left">
+              <button class="dg-mini-btn btn-open-sidebar-inline" title="Mostrar / ocultar menú" aria-label="Mostrar u ocultar menú">
+                <svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
+              <button class="dg-mini-btn" id="btn-re-tablero" title="Ir al tablero de control de entrega de turno">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                Tablero de control RE
+              </button>
+              <button class="dg-mini-btn" id="btn-re-agregar" title="Nueva fórmula médica o nuevo ingreso">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                Agregar
+              </button>
+            </div>
+            <h2 class="dg-top-bar-title">REGISTRO DE ENFERMERIA</h2>
+            <div class="dg-top-bar-right">
+              <button class="dg-mini-btn dg-mini-btn-blue-outline" id="btn-re-vent">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+                Parámetros Ventilatorios y Gases Sanguíneos
+              </button>
+              <button class="dg-mini-btn" id="btn-re-24h">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Consultar Registros 24H
+              </button>
+              <div class="dg-dropdown-wrap">
+                <button class="dg-mini-btn" id="btn-re-menu">
+                  <svg class="dg-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                  Menu RE
+                  <svg class="dg-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="dropdown-menu-re" class="dg-dropdown-menu hidden">
+                  <button data-re-action="sync-api">Sincronizar con API Simulador</button>
+                  <button data-re-action="new-rx">Formular nuevo medicamento</button>
+                  <button data-re-action="new-turn">Generar turno Digiturno para paciente</button>
+                  <button data-re-action="go-pharmacy">Ir a Despacho Farmacia</button>
+                  <button data-re-action="export-fhir">Exportar trazabilidad (FHIR JSON)</button>
+                  <button data-re-action="toggle-trace">Ver línea de tiempo de trazabilidad</button>
+                  <hr />
+                  <button data-re-action="reset-demo">Restablecer datos demo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestañas clínicas superiores (exactas al video frame_100.jpg) -->
+          <div class="re-tabs-bar" role="tablist">
+            <button class="re-tab" data-re-tab="info-general">Info General</button>
+            <button class="re-tab" data-re-tab="liquidos">Registro de Líquidos <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="signos">Signos Vitales <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="peso-talla">Peso/Talla <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="notas">Notas de Enfermería <span class="tab-x">×</span></button>
+            <button class="re-tab active" data-re-tab="medicamentos">Planilla de Medicamentos <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="caida">Valoración Riesgo de Caída <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="suministros">Planilla de Suministros <span class="tab-x">×</span></button>
+            <button class="re-tab" data-re-tab="nanda">Plan de cuidados (NANDA) <span class="tab-x">×</span></button>
+          </div>
+
+          <!-- Selector de paciente compacto (visible en Info General como frame_050/100) -->
+          <div id="re-patient-selector" class="re-selector-panel hidden">
+            <div class="re-selector-grid">
+              <div class="dg-field col-2">
+                <label>Paciente: <span class="req">*</span></label>
+                <div class="dg-composite-input">
+                  <input type="text" id="re-input-doc" placeholder="Buscar..." />
+                  <button class="dg-icon-btn" id="btn-re-clear-doc" title="Limpiar">×</button>
+                  <button class="dg-icon-btn" id="btn-re-search-doc" title="Listado de Ingresos Abiertos">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
+                  <button class="dg-icon-btn" id="btn-re-new-admission" title="Crear nuevo ingreso simulado">+</button>
+                  <button class="dg-icon-btn" id="btn-re-search-doc-2" title="Buscar paciente">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="dg-field col-4">
+                <label>Nombre:</label>
+                <input type="text" id="re-input-nombre" readonly class="dg-readonly" />
+              </div>
+              <div class="dg-field col-2">
+                <label>Ingreso:</label>
+                <div class="dg-composite-input">
+                  <input type="text" id="re-input-ingreso" placeholder="Buscar..." readonly />
+                  <button class="dg-icon-btn" id="btn-re-search-ingreso" title="Listado de Ingresos Abiertos">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="dg-field col-1">
+                <label>Cama:</label>
+                <input type="text" id="re-input-cama" readonly class="dg-readonly" />
+              </div>
+              <div class="dg-field col-3">
+                <label>Fecha de Ingreso:</label>
+                <input type="text" id="re-input-fecha-ingreso" readonly class="dg-readonly" />
+              </div>
+
+              <div class="dg-field col-2">
+                <label>Area Servicio: <span class="req">*</span></label>
+                <div class="dg-composite-input">
+                  <input type="text" id="re-input-area-cod" readonly />
+                  <button class="dg-icon-btn" id="btn-re-cycle-area" title="Cambiar área">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="dg-field col-4">
+                <label>Nombre:</label>
+                <input type="text" id="re-input-area-nombre" readonly class="dg-readonly" />
+              </div>
+              <div class="dg-field col-2">
+                <label>Fecha: <span class="req">*</span></label>
+                <input type="date" id="re-input-fecha" />
+              </div>
+              <div class="dg-field col-2">
+                <label>Turno Enfermería:</label>
+                <select id="re-select-turno">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <div class="dg-field col-2 dg-field-btn">
+                <button class="dg-btn-primary dg-btn-compact" id="btn-abrir-re">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Abrir Reg. Enfermería
+                </button>
+              </div>
+            </div>
+            <div class="re-turno-actual-strip" id="re-turno-actual-strip">
+              TURNO ACTUAL: 2 (13:00 - 19:00)
+            </div>
+          </div>
+
+          <!-- Cinta gris de paciente (visible en Planilla de Medicamentos como frame_125.jpg) -->
+          <div id="re-patient-banner" class="re-patient-banner">
+            <span id="banner-paciente-texto"><strong>Paciente:</strong> —</span>
+            <span class="banner-right">
+              <span id="banner-turno-pill" class="banner-shift-pill">Turno 2 (13:00 - 19:00)</span>
+              <span id="banner-ingreso-texto"><strong>Ingreso:</strong> —</span>
+              <button class="dg-banner-change-btn" id="btn-banner-cambiar-paciente" title="Cambiar paciente (Listado de Ingresos Abiertos)">Cambiar</button>
+            </span>
+          </div>
+
+          <!-- CONTENIDO TAB: INFO GENERAL -->
+          <div id="re-panel-info-general" class="re-panel hidden">
+            <div class="dg-subtabs-bar">
+              <button class="dg-subtab active" data-info-subtab="paciente">Información del paciente</button>
+              <button class="dg-subtab" data-info-subtab="historico-enf">Histórico Enfermería</button>
+              <button class="dg-subtab" data-info-subtab="historico-folios">Histórico de folios</button>
+            </div>
+            <div id="info-subpanel-paciente" class="info-general-grid">
+              <!-- Columna izquierda: Ficha del paciente -->
+              <div class="info-left-card">
+                <h4 class="info-card-title">Información del paciente</h4>
+                <div class="patient-photo-box" aria-hidden="true">
+                  <svg viewBox="0 0 120 120" width="96" height="96">
+                    <circle cx="60" cy="40" r="24" fill="#9E9E9E"/>
+                    <path d="M18 106 c0-22 19-38 42-38 s42 16 42 38 Z" fill="#9E9E9E"/>
+                  </svg>
+                </div>
+                <dl class="patient-kv" id="info-patient-kv"></dl>
+                <h4 class="info-card-title mt-10">Información del ingreso</h4>
+                <dl class="patient-kv" id="info-admission-kv"></dl>
+              </div>
+              <!-- Columna derecha: 2x2 tarjetas -->
+              <div class="info-right-grid">
+                <div class="info-widget">
+                  <h4 class="info-widget-title">Alertas y Notificaciones</h4>
+                  <div class="info-widget-body" id="widget-alertas"></div>
+                  <div class="dg-pager-mini"><span>10</span><span class="active">20</span><span>40</span><span class="spacer"></span><span id="pager-alertas">Página 1 de 1</span></div>
+                </div>
+                <div class="info-widget">
+                  <h4 class="info-widget-title">Signos Vitales</h4>
+                  <div class="info-widget-body" id="widget-signos"></div>
+                  <div class="dg-pager-mini"><span>10</span><span class="active">20</span><span>40</span><span class="spacer"></span><span id="pager-signos">Página 1 de 1</span></div>
+                </div>
+                <div class="info-widget">
+                  <h4 class="info-widget-title">Líquidos Administrados/Eliminados</h4>
+                  <div class="info-widget-body" id="widget-liquidos"></div>
+                </div>
+                <div class="info-widget">
+                  <h4 class="info-widget-title">Información Medicamentos</h4>
+                  <div class="info-widget-body" id="widget-medicamentos"></div>
+                </div>
+              </div>
+            </div>
+            <div id="info-subpanel-historico-enf" class="hidden info-subpanel-box"></div>
+            <div id="info-subpanel-historico-folios" class="hidden info-subpanel-box"></div>
+          </div>
+
+          <!-- CONTENIDO TAB: PLANILLA DE MEDICAMENTOS (PROTAGONISTA DEL VIDEO) -->
+          <div id="re-panel-medicamentos" class="re-panel">
+            <div class="dg-subtabs-bar">
+              <button class="dg-subtab active" data-med-subtab="formulas-activas">Formulas Activas</button>
+              <button class="dg-subtab" data-med-subtab="solicitud-insumos">Solicitud de Insumos</button>
+              <button class="dg-subtab" data-med-subtab="devolucion">Devolución de Medicamentos e Insumos</button>
+              <button class="dg-subtab" data-med-subtab="historico">Histórico Formulas</button>
+              <button class="dg-subtab" data-med-subtab="trazabilidad">Trazabilidad Completa</button>
+            </div>
+
+            <!-- SUBTAB 1: FORMULAS ACTIVAS -->
+            <div id="med-subpanel-formulas-activas" class="med-subpanel">
+              <div class="dg-filter-applied-row">
+                <span class="dg-filter-applied-label">Filtro Aplicado: <span id="filtro-aplicado-texto" class="dg-filter-applied-value">Pendiente Aplicación</span></span>
+                <span class="dg-filter-applied-right">
+                  <button class="dg-inline-action-link" id="btn-quick-new-rx">+ Nueva Fórmula</button>
+                  <button class="dg-inline-action-link" id="btn-quick-digiturno">
+                    <svg class="dg-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                    Generar Turno Dispensación
+                  </button>
+                </span>
+              </div>
+
+              <!-- Barra de filtros idéntica a frame_125.jpg / frame_200.jpg -->
+              <div class="dg-formulas-toolbar">
+                <div class="toolbar-group">
+                  <span class="toolbar-label">Buscar Formulas:</span>
+                  <div class="toolbar-radios">
+                    <label class="dg-radio-pill">
+                      <input type="radio" name="buscar-formulas" value="aplicacion" checked />
+                      <span>P.Aplicación</span>
+                      <span class="count-badge" id="badge-p-aplicacion">0</span>
+                    </label>
+                    <label class="dg-radio-pill">
+                      <input type="radio" name="buscar-formulas" value="despacho" />
+                      <span>P.Despacho</span>
+                      <span class="count-badge count-badge-amber" id="badge-p-despacho">0</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="toolbar-group toolbar-grow">
+                  <span class="toolbar-label">Medicamento</span>
+                  <select id="filter-med-select" class="dg-select">
+                    <option value="">Seleccionar...</option>
+                  </select>
+                </div>
+
+                <div class="toolbar-group">
+                  <span class="toolbar-label">Filtro</span>
+                  <div class="dg-date-filter-wrap">
+                    <span class="dg-inline-prefix">Fecha Formula:</span>
+                    <input type="date" id="filter-med-fecha" />
+                    <button class="dg-icon-btn" id="btn-clear-med-fecha" title="Limpiar fecha">×</button>
+                  </div>
+                </div>
+
+                <div class="toolbar-group toolbar-actions-group">
+                  <span class="toolbar-label">&nbsp;</span>
+                  <div class="toolbar-btns-inline">
+                    <button class="dg-btn-primary dg-btn-toolbar" id="btn-consultar-formulas">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      Consultar
+                    </button>
+                    <button class="dg-btn-green dg-btn-toolbar-icon" id="btn-refrescar-formulas" title="Refrescar listado">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="toolbar-group">
+                  <span class="toolbar-label">Fecha Aplicación Medicamento</span>
+                  <div class="dg-date-filter-wrap">
+                    <input type="text" id="global-fecha-aplicacion" placeholder="DD/MM/YYYY HH:mm" />
+                    <button class="dg-icon-btn dg-icon-btn-round" id="btn-clear-global-fecha" title="Usar fecha actual">×</button>
+                    <button class="dg-btn-primary dg-btn-toolbar-icon" id="btn-export-formulas" title="Exportar trazabilidad (JSON / FHIR)">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </button>
+                    <button class="dg-btn-primary dg-btn-toolbar-icon" id="btn-help-leyenda" title="Ayuda y leyenda de iconos">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabla principal de Planilla de Medicamentos (exacta al video) -->
+              <div class="dg-med-table-wrap">
+                <table class="dg-med-table">
+                  <thead>
+                    <tr>
+                      <th class="col-med">Medicamento</th>
+                      <th class="col-info">Info. Formula Médica</th>
+                      <th class="col-prox sortable" id="th-sort-prox" title="Ordenar por próxima aplicación">
+                        Prox. Aplicación <span id="sort-arrow-prox">↑</span>
+                      </th>
+                      <th class="col-desp">Info Despac...</th>
+                      <th class="col-apl">Info Aplicación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-formulas-activas"></tbody>
+                </table>
+              </div>
+              <div class="dg-table-footer">
+                <span id="formulas-footer-info">Página 1 de 1 (0 items)</span>
+              </div>
+            </div>
+
+            <!-- SUBTAB 2: SOLICITUD DE INSUMOS -->
+            <div id="med-subpanel-solicitud-insumos" class="med-subpanel hidden">
+              <div class="dg-section-box">
+                <h3 class="dg-box-title">Nueva Solicitud de Medicamentos / Insumos a Farmacia</h3>
+                <form id="form-solicitud-insumo" class="dg-inline-form-grid">
+                  <div class="dg-field">
+                    <label>Medicamento / Insumo:</label>
+                    <select id="insumo-select"></select>
+                  </div>
+                  <div class="dg-field">
+                    <label>Cantidad Solicitada:</label>
+                    <input type="number" id="insumo-cantidad" min="1" max="50" value="1" />
+                  </div>
+                  <div class="dg-field">
+                    <label>Prioridad:</label>
+                    <select id="insumo-prioridad">
+                      <option value="Normal">Normal</option>
+                      <option value="Urgente">Urgente (STAT)</option>
+                    </select>
+                  </div>
+                  <div class="dg-field">
+                    <label>Observación / Indicación:</label>
+                    <input type="text" id="insumo-obs" placeholder="Ej. Insumo para administración oral / curación" />
+                  </div>
+                  <div class="dg-field dg-field-btn">
+                    <button type="submit" class="dg-btn-primary">Enviar Solicitud a Farmacia</button>
+                  </div>
+                </form>
+              </div>
+              <div class="dg-section-box mt-10">
+                <h3 class="dg-box-title">Solicitudes Registradas</h3>
+                <div id="tabla-solicitudes-insumos"></div>
+              </div>
+            </div>
+
+            <!-- SUBTAB 3: DEVOLUCIÓN DE MEDICAMENTOS E INSUMOS -->
+            <div id="med-subpanel-devolucion" class="med-subpanel hidden">
+              <div class="dg-section-box">
+                <h3 class="dg-box-title">Registrar Devolución de Enfermería a Farmacia (D.Enf → D.Inv)</h3>
+                <p class="dg-muted-note">Seleccione una fórmula despachada con unidades disponibles para iniciar la devolución. Luego Farmacia confirma la recepción en inventario (<code>D.Inv</code>).</p>
+                <div id="lista-devoluciones-disponibles"></div>
+              </div>
+              <div class="dg-section-box mt-10">
+                <h3 class="dg-box-title">Historial de Devoluciones del Ingreso</h3>
+                <div id="tabla-devoluciones-historial"></div>
+              </div>
+            </div>
+
+            <!-- SUBTAB 4: HISTÓRICO FORMULAS -->
+            <div id="med-subpanel-historico" class="med-subpanel hidden">
+              <div class="dg-section-box">
+                <h3 class="dg-box-title">Histórico de Fórmulas (Finalizadas, Vencidas y Canceladas)</h3>
+                <div id="tabla-historico-formulas"></div>
+              </div>
+            </div>
+
+            <!-- SUBTAB 5: TRAZABILIDAD COMPLETA -->
+            <div id="med-subpanel-trazabilidad" class="med-subpanel hidden">
+              <div class="dg-section-box">
+                <div class="dg-box-header-flex">
+                  <div>
+                    <h3 class="dg-box-title">Trazabilidad End-to-End de Medicamentos y Turnos</h3>
+                    <p class="dg-muted-note">Cadena completa: Formulación → Turno Digiturno → Despacho (Suministro/Lote) → Aplicación Enfermería → Devolución / Cierre.</p>
+                  </div>
+                  <div class="dg-btn-row">
+                    <button class="dg-mini-btn" id="btn-trace-export-json">Exportar JSON</button>
+                    <button class="dg-mini-btn dg-mini-btn-blue-outline" id="btn-trace-export-fhir">Ver Bundle HL7 FHIR</button>
+                  </div>
+                </div>
+                <div id="contenedor-trazabilidad-timeline"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESTO DE TABS DE REGISTRO DE ENFERMERÍA -->
+          <div id="re-panel-liquidos" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Control de Líquidos Administrados / Eliminados</h3>
+              <form id="form-liquido" class="dg-inline-form-grid">
+                <div class="dg-field">
+                  <label>Tipo de Líquido:</label>
+                  <select id="liq-tipo">
+                    <option value="Administrado">Administrado (Oral / IV)</option>
+                    <option value="Eliminado">Eliminado (Diuresis / Drenaje)</option>
+                  </select>
+                </div>
+                <div class="dg-field">
+                  <label>Nombre / Solución:</label>
+                  <input type="text" id="liq-nombre" placeholder="Ej. SSN 0.9% 500ml" required />
+                </div>
+                <div class="dg-field">
+                  <label>Cantidad (mL):</label>
+                  <input type="number" id="liq-cantidad" min="1" value="250" required />
+                </div>
+                <div class="dg-field dg-field-btn">
+                  <button type="submit" class="dg-btn-primary">Registrar Líquido</button>
+                </div>
+              </form>
+              <div id="tabla-liquidos" class="mt-10"></div>
+            </div>
+          </div>
+
+          <div id="re-panel-signos" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Registro de Signos Vitales</h3>
+              <form id="form-signo" class="dg-inline-form-grid">
+                <div class="dg-field">
+                  <label>Tipo:</label>
+                  <select id="signo-tipo">
+                    <option value="PRESION ARTERIAL">PRESION ARTERIAL</option>
+                    <option value="TEMPERATURA">TEMPERATURA (°C)</option>
+                    <option value="FRECUENCIA CARDIACA">FRECUENCIA CARDIACA (lpm)</option>
+                    <option value="FRECUENCIA RESPIRATORIA">FRECUENCIA RESPIRATORIA (rpm)</option>
+                    <option value="SATURACION O2">SATURACION O2 (%)</option>
+                  </select>
+                </div>
+                <div class="dg-field">
+                  <label>Valor:</label>
+                  <input type="text" id="signo-valor" placeholder="Ej. 120/80 o 36.8" required />
+                </div>
+                <div class="dg-field dg-field-btn">
+                  <button type="submit" class="dg-btn-primary">Registrar Signo</button>
+                </div>
+              </form>
+              <div id="tabla-signos-full" class="mt-10"></div>
+            </div>
+          </div>
+
+          <div id="re-panel-peso-talla" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Peso / Talla / Cálculo IMC</h3>
+              <form id="form-antropometria" class="dg-inline-form-grid">
+                <div class="dg-field"><label>Peso (kg):</label><input type="number" id="ant-peso" step="0.1" value="72" /></div>
+                <div class="dg-field"><label>Talla (cm):</label><input type="number" id="ant-talla" step="1" value="174" /></div>
+                <div class="dg-field"><label>IMC Calculado:</label><input type="text" id="ant-imc" readonly class="dg-readonly" /></div>
+                <div class="dg-field dg-field-btn"><button type="submit" class="dg-btn-primary">Guardar</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div id="re-panel-notas" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Notas de Enfermería</h3>
+              <form id="form-nota" class="dg-stack-form">
+                <textarea id="nota-texto" rows="3" placeholder="Registre la evolución, administración de medicamentos o novedad del turno..." required></textarea>
+                <div><button type="submit" class="dg-btn-primary">Guardar Nota de Enfermería</button></div>
+              </form>
+              <div id="lista-notas" class="mt-10"></div>
+            </div>
+          </div>
+
+          <div id="re-panel-caida" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Valoración Riesgo de Caída (Escala Morse Simulada)</h3>
+              <div id="caida-content">
+                <label class="dg-check-row"><input type="checkbox" class="morse-chk" value="25" /> Antecedente de caídas (25 pts)</label>
+                <label class="dg-check-row"><input type="checkbox" class="morse-chk" value="15" /> Diagnóstico secundario (15 pts)</label>
+                <label class="dg-check-row"><input type="checkbox" class="morse-chk" value="20" /> Terapia IV / dispositivo (20 pts)</label>
+                <label class="dg-check-row"><input type="checkbox" class="morse-chk" value="20" /> Marcha débil / alterada (20 pts)</label>
+                <p class="mt-10">Puntaje estimado: <strong id="morse-total">0</strong> — <span id="morse-nivel" class="dg-pill dg-pill-green">Riesgo Bajo</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="re-panel-suministros" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Planilla de Suministros Despachados</h3>
+              <div id="tabla-suministros-paciente"></div>
+            </div>
+          </div>
+
+          <div id="re-panel-nanda" class="re-panel hidden">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Plan de Cuidados (NANDA / NIC / NOC)</h3>
+              <ul class="dg-clean-list">
+                <li><strong>[00007] Hipertermia:</strong> Monitoreo de temperatura c/4h y administración de antipirético según orden médica.</li>
+                <li><strong>[00132] Dolor agudo:</strong> Valorar escala EVA antes y 30 min después de analgesia.</li>
+                <li><strong>[00155] Riesgo de caídas:</strong> Mantener barandas elevadas y manilla de identificación verificada.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: HISTORIA CLÍNICA / FORMULACIÓN MÉDICA                    -->
+        <!-- =============================================================== -->
+        <section id="view-historia" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">HISTORIA CLÍNICA — PRESCRIPCIÓN MÉDICA</h2>
+            <div class="dg-top-bar-right"><button class="dg-mini-btn" data-nav="enfermeria">Ir a Registro de Enfermería</button></div>
+          </div>
+          <div class="module-body">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Formular Nueva Orden Médica (entra como Pendiente de Despacho — P.Despacho)</h3>
+              <p class="dg-muted-note">Cada medicamento formulado crea un folio activo en <code>P.Despacho</code> para que Farmacia le asigne turno Digiturno, Lote y Número de Suministro, pasando luego a <code>P.Aplicación</code> en Enfermería.</p>
+              <form id="form-nueva-formula" class="dg-inline-form-grid">
+                <div class="dg-field">
+                  <label>Paciente / Ingreso:</label>
+                  <select id="rx-ingreso-select"></select>
+                </div>
+                <div class="dg-field">
+                  <label>Medicamento (Catálogo):</label>
+                  <select id="rx-med-select"></select>
+                </div>
+                <div class="dg-field">
+                  <label>Dosis (valor):</label>
+                  <input type="number" id="rx-dosis" step="0.5" min="0.5" value="500" required />
+                </div>
+                <div class="dg-field">
+                  <label>Vía:</label>
+                  <select id="rx-via">
+                    <option value="Oral">Oral</option>
+                    <option value="Intravenosa">Intravenosa</option>
+                    <option value="Intramuscular">Intramuscular</option>
+                    <option value="Inhalada">Inhalada</option>
+                    <option value="Oftálmica">Oftálmica</option>
+                  </select>
+                </div>
+                <div class="dg-field">
+                  <label>Frecuencia (Horas):</label>
+                  <select id="rx-frecuencia">
+                    <option value="4">Cada 4 Hora(s)</option>
+                    <option value="6">Cada 6 Hora(s)</option>
+                    <option value="8" selected>Cada 8 Hora(s)</option>
+                    <option value="12">Cada 12 Hora(s)</option>
+                    <option value="24">Cada 24 Hora(s)</option>
+                  </select>
+                </div>
+                <div class="dg-field">
+                  <label>Duración (Horas):</label>
+                  <select id="rx-duracion">
+                    <option value="24" selected>24 Hora(s)</option>
+                    <option value="48">48 Hora(s)</option>
+                    <option value="72">72 Hora(s)</option>
+                    <option value="168">168 Hora(s) (7 días)</option>
+                  </select>
+                </div>
+                <div class="dg-field">
+                  <label>Cantidad Solicitada (unid.):</label>
+                  <input type="number" id="rx-cantidad" min="1" max="60" value="3" required />
+                </div>
+                <div class="dg-field">
+                  <label>Médico que formula:</label>
+                  <input type="text" id="rx-medico" value="DRA. MARIA LOPEZ" required />
+                </div>
+                <div class="dg-field">
+                  <label>Diagnóstico CIE-10:</label>
+                  <input type="text" id="rx-cie10" value="J06.9 - Infección respiratoria aguda" />
+                </div>
+                <div class="dg-field col-span-2">
+                  <label>Indicaciones Médicas:</label>
+                  <input type="text" id="rx-indicaciones" placeholder="Ej. Administrar con alimentos, vigilar fiebre y signos de alarma" />
+                </div>
+                <div class="dg-field dg-field-btn">
+                  <button type="submit" class="dg-btn-green">+ Emitir Fórmula y Enviar a Farmacia</button>
+                </div>
+              </form>
+            </div>
+            <div class="dg-section-box mt-10">
+              <h3 class="dg-box-title">Últimas Órdenes Emitidas</h3>
+              <div id="tabla-ordenes-emitidas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: FARMACIA / DESPACHO E INVENTARIO DE LOTES                -->
+        <!-- =============================================================== -->
+        <section id="view-farmacia" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">FARMACIA — DESPACHO, LOTES Y DEVOLUCIONES</h2>
+            <div class="dg-top-bar-right"><button class="dg-mini-btn" data-nav="digiturno-llamado">Ir a Llamado Digiturno</button></div>
+          </div>
+          <div class="module-body">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Cola Global de Fórmulas Pendientes de Despacho (P.Despacho)</h3>
+              <div id="tabla-farmacia-pendientes"></div>
+            </div>
+            <div class="dg-section-box mt-10">
+              <h3 class="dg-box-title">Devoluciones Pendientes de Confirmación en Inventario (D.Enf → D.Inv)</h3>
+              <div id="tabla-farmacia-devoluciones"></div>
+            </div>
+            <div class="dg-section-box mt-10">
+              <h3 class="dg-box-title">Inventario Simulado por Lote y Fecha de Vencimiento</h3>
+              <div id="tabla-farmacia-inventario"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: REGISTRO DIGITURNO (KIOSKO DE TURNOS DE DISPENSACIÓN)    -->
+        <!-- =============================================================== -->
+        <section id="view-digiturno-registro" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">REGISTRO DIGITURNO — EMISIÓN DE TURNOS DE DISPENSACIÓN</h2>
+            <div class="dg-top-bar-right">
+              <button class="dg-mini-btn" data-nav="digiturno-llamado">Consola Llamado</button>
+              <button class="dg-mini-btn dg-mini-btn-blue-outline" data-nav="tablero-turnos">Ver Pantalla TV</button>
+            </div>
+          </div>
+          <div class="module-body digiturno-layout">
+            <div class="dg-section-box">
+              <h3 class="dg-box-title">Asignar Turno de Atención / Dispensación</h3>
+              <form id="form-digiturno" class="dg-stack-form">
+                <div class="dg-field">
+                  <label>Seleccione Paciente (Ingreso Abierto):</label>
+                  <select id="dt-paciente-select"></select>
+                </div>
+                <div class="dg-field">
+                  <label>Tipo de Turno / Prioridad:</label>
+                  <div class="dt-category-grid" id="dt-category-grid">
+                    <button type="button" class="dt-cat-card" data-cat="U"><strong>U</strong><span>Urgencias / STAT</span><small>Prioridad máxima</small></button>
+                    <button type="button" class="dt-cat-card" data-cat="P"><strong>P</strong><span>Prioritario</span><small>Adulto mayor / Gestante</small></button>
+                    <button type="button" class="dt-cat-card active" data-cat="F"><strong>F</strong><span>Fórmula Ambulatoria</span><small>Dispensación estándar</small></button>
+                    <button type="button" class="dt-cat-card" data-cat="C"><strong>C</strong><span>Crónicos</span><small>Control mensual</small></button>
+                    <button type="button" class="dt-cat-card" data-cat="D"><strong>D</strong><span>Devolución</span><small>Reintegro / Consulta</small></button>
+                  </div>
+                </div>
+                <div class="dg-field">
+                  <label>Observación / Punto de entrega:</label>
+                  <input type="text" id="dt-obs" placeholder="Ej. Reclama fórmula folio activo en farmacia central" />
+                </div>
+                <div class="dg-btn-row">
+                  <button type="submit" class="dg-btn-primary dg-btn-lg">
+                    <svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                    Emitir Turno Digiturno
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="dg-section-box dt-ticket-preview-box">
+              <h3 class="dg-box-title">Último Ticket Emitido</h3>
+              <div id="dt-ticket-preview" class="dt-ticket-paper">
+                <div class="ticket-brand">DINÁMICA GERENCIAL · FARMACIA</div>
+                <div class="ticket-code" id="ticket-code-display">F-001</div>
+                <div class="ticket-cat" id="ticket-cat-display">Fórmula Ambulatoria</div>
+                <div class="ticket-meta" id="ticket-meta-display">Seleccione un paciente y emita su turno</div>
+              </div>
+              <div class="mt-10">
+                <h4 class="dg-mini-heading">En Espera Actualmente (<span id="dt-waiting-count">0</span>)</h4>
+                <div id="dt-waiting-mini"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: LLAMADO DIGITURNO (CONSOLA DE VENTANILLA FARMACIA)       -->
+        <!-- =============================================================== -->
+        <section id="view-digiturno-llamado" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">LLAMADO DIGITURNO — CONSOLA DE DISPENSACIÓN</h2>
+            <div class="dg-top-bar-right">
+              <label class="dg-inline-check"><input type="checkbox" id="dt-sound-toggle" checked /> Sonido timbre</label>
+              <button class="dg-mini-btn dg-mini-btn-blue-outline" data-nav="tablero-turnos">Ver Pantalla TV</button>
+            </div>
+          </div>
+          <div class="module-body">
+            <div class="dg-section-box dt-console-top">
+              <div class="dt-console-controls">
+                <div class="dg-field">
+                  <label>Ventanilla Activa:</label>
+                  <select id="dt-ventanilla-select">
+                    <option value="Ventanilla 1">Ventanilla 1 (General)</option>
+                    <option value="Ventanilla 2">Ventanilla 2 (Prioritaria)</option>
+                    <option value="Ventanilla 3">Ventanilla 3 (Urgencias / Hospitalización)</option>
+                  </select>
+                </div>
+                <button id="btn-llamar-siguiente" class="dg-btn-primary dg-btn-lg">
+                  <svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                  Llamar Siguiente Turno
+                </button>
+                <button id="btn-dt-simular-llegada" class="dg-btn-green">+ Simular Paciente en Fila</button>
+              </div>
+              <div id="dt-current-call-card" class="dt-current-call-card"></div>
+            </div>
+            <div class="dg-section-box mt-10">
+              <h3 class="dg-box-title">Cola de Turnos y Estado de Dispensación</h3>
+              <div id="tabla-digiturno-cola"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: TABLERO CONTROL DE ENTREGA TURNO / PANTALLA TV           -->
+        <!-- =============================================================== -->
+        <section id="view-tablero-turnos" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">TABLERO CONTROL DE ENTREGA TURNO Y PANTALLA DIGITURNO</h2>
+            <div class="dg-top-bar-right">
+              <span class="dg-shift-chip" id="tv-shift-clock">Turno 2 (13:00 - 19:00)</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <!-- Pantalla pública TV -->
+            <div class="tv-board">
+              <div class="tv-now-calling">
+                <div class="tv-label">TURNO EN ATENCIÓN</div>
+                <div class="tv-big-code" id="tv-big-code">—</div>
+                <div class="tv-big-desk" id="tv-big-desk">Esperando llamado</div>
+                <div class="tv-big-patient" id="tv-big-patient">Sala de espera Farmacia</div>
+              </div>
+              <div class="tv-history-side">
+                <div class="tv-side-title">ÚLTIMOS LLAMADOS</div>
+                <div id="tv-recent-calls" class="tv-recent-list"></div>
+                <div class="tv-side-title mt-10">RESUMEN EN ESPERA</div>
+                <div id="tv-waiting-summary" class="tv-cat-chips"></div>
+              </div>
+            </div>
+
+            <!-- Tablero de Control / Oportunidad (Procesos - SYAC.html) -->
+            <div class="dash-kpi-grid mt-10" id="tablero-kpis"></div>
+
+            <div class="two-col-grid mt-10">
+              <div class="dg-section-box">
+                <h3 class="dg-box-title">Actividad por Turno de Enfermería / Farmacia</h3>
+                <div id="tablero-barras-turnos"></div>
+              </div>
+              <div class="dg-section-box">
+                <h3 class="dg-box-title">Registrar Acta de Entrega de Turno</h3>
+                <form id="form-entrega-turno" class="dg-stack-form">
+                  <div class="dg-inline-form-grid">
+                    <div class="dg-field">
+                      <label>Turno que Entrega:</label>
+                      <select id="ent-turno-sale">
+                        <option value="1">Turno 1 (07:00 - 13:00)</option>
+                        <option value="2" selected>Turno 2 (13:00 - 19:00)</option>
+                        <option value="3">Turno 3 (19:00 - 07:00)</option>
+                      </select>
+                    </div>
+                    <div class="dg-field">
+                      <label>Turno que Recibe:</label>
+                      <select id="ent-turno-entra">
+                        <option value="1">Turno 1 (07:00 - 13:00)</option>
+                        <option value="2">Turno 2 (13:00 - 19:00)</option>
+                        <option value="3" selected>Turno 3 (19:00 - 07:00)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="dg-field">
+                    <label>Observaciones / Novedades Pendientes:</label>
+                    <textarea id="ent-obs" rows="2" placeholder="Ej. Se entregan pendientes de aplicación, lotes próximos a vencer y devoluciones por confirmar..."></textarea>
+                  </div>
+                  <button type="submit" class="dg-btn-green">
+                    <svg class="dg-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Firmar Entrega y Cambiar Turno Activo
+                  </button>
+                </form>
+                <div id="lista-entregas-turno" class="mt-10"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA: MÓDULOS Y PROCESOS SYAC (de los 2 HTML de referencia)    -->
+        <!-- =============================================================== -->
+        <section id="view-syac-modulos" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">MÓDULOS — DINÁMICA GERENCIAL (SYAC)</h2>
+            <div class="dg-top-bar-right"><button class="dg-mini-btn" data-nav="syac-procesos">Ver Procesos</button></div>
+          </div>
+          <div class="module-body">
+            <div class="syac-banner-tabs">
+              <button class="syac-pill-tab active" data-syac-mod="operativos">Operativos y asistenciales</button>
+              <button class="syac-pill-tab" data-syac-mod="financieros">Financieros y administrativos</button>
+            </div>
+            <div id="syac-modulos-grid" class="syac-modules-grid"></div>
+          </div>
+        </section>
+
+        <section id="view-syac-procesos" class="dg-view hidden">
+          <div class="dg-top-bar">
+            <div class="dg-top-bar-left"><button class="dg-mini-btn btn-open-sidebar-inline" aria-label="Menú"><svg class="dg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+            <h2 class="dg-top-bar-title">PROCESOS — DINÁMICA GERENCIAL (SYAC)</h2>
+            <div class="dg-top-bar-right"><button class="dg-mini-btn" data-nav="syac-modulos">Ver Módulos</button></div>
+          </div>
+          <div class="module-body">
+            <div class="syac-banner-tabs">
+              <button class="syac-pill-tab active" data-syac-proc="urgencias">Urgencias</button>
+              <button class="syac-pill-tab" data-syac-proc="hospitalizacion">Hospitalización</button>
+              <button class="syac-pill-tab" data-syac-proc="servicios">Servicios Programados</button>
+            </div>
+            <div id="syac-procesos-content"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PIE DE PÁGINA FIJO (exacto al video frame_042.jpg / frame_125.jpg) -->
+      <footer class="dg-footer">
+        <span class="dg-footer-left">© 2024 Sistemas y Asesorias de Colombia S.A. · Réplica Educativa de Simulación</span>
+        <span class="dg-footer-right" id="dg-footer-status">
+          DGEMPRES91 | Urgencias - 001 - HOSPITAL SIMULADO E.S.E. | Versión: 2024 Upgrade: 08 Parche: 21.08.09
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES (EXACTOS A LOS DEL VIDEO)                                     -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL 1: LISTADO DE INGRESOS ABIERTOS (frame_075.jpg) -->
+  <div id="modal-ingresos" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-xl">
+      <div class="dg-modal-header">
+        <h3>Listado de Ingresos Abiertos</h3>
+        <button class="dg-modal-close" data-close-modal="modal-ingresos">×</button>
+      </div>
+      <div class="dg-modal-body dg-no-pad">
+        <div class="dg-grid-scroll">
+          <table class="dg-data-grid">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Paciente</th>
+                <th>Area Servicio</th>
+                <th>Ingreso</th>
+                <th>Fecha Ingreso</th>
+                <th>Estado</th>
+                <th>Cama</th>
+                <th>Centro Atencion</th>
+              </tr>
+              <tr class="filter-row">
+                <th><input type="text" id="ing-filt-doc" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar documento" /></th>
+                <th><input type="text" id="ing-filt-pac" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar paciente" /></th>
+                <th><input type="text" id="ing-filt-area" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar área" /></th>
+                <th><input type="text" id="ing-filt-num" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar ingreso" /></th>
+                <th><input type="text" id="ing-filt-fec" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar fecha" /></th>
+                <th></th>
+                <th><input type="text" id="ing-filt-cama" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar cama" /></th>
+                <th><input type="text" id="ing-filt-cen" class="dg-search-col" placeholder="Filtrar..." aria-label="Filtrar centro" /></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ingresos-abiertos"></tbody>
+          </table>
+        </div>
+        <div class="dg-table-footer dg-footer-pager">
+          <div class="pager-sizes"><span class="active">50</span><span>100</span><span>200</span></div>
+          <span id="ingresos-count-text">Página 1 de 1 (0 items)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONTROL DE MEDICAMENTO (frame_300.jpg / frame_350.jpg) -->
+  <div id="modal-control-med" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-lg">
+      <div class="dg-modal-header">
+        <h3>Control de Medicamento</h3>
+        <button class="dg-modal-close" data-close-modal="modal-control-med">×</button>
+      </div>
+      <div class="dg-modal-body">
+        <div class="cm-top-controls">
+          <div class="dg-field">
+            <label>Fecha Aplicación Medicamento</label>
+            <input type="text" id="cm-fecha" placeholder="DD/MM/YYYY HH:mm" />
+          </div>
+          <div class="dg-field cm-num-field">
+            <label>C. Dosis</label>
+            <input type="number" id="cm-dosis" step="0.5" min="0" />
+          </div>
+          <div class="dg-field cm-num-field">
+            <label>C. Aplicar</label>
+            <input type="text" id="cm-aplicar" readonly class="dg-readonly" />
+          </div>
+          <div class="cm-action-btns">
+            <button class="dg-btn-action-green" id="btn-cm-realizo">Se Realizo</button>
+            <button class="dg-btn-action-blue" id="btn-cm-no-realizo">No Se Realizo</button>
+            <button class="dg-btn-action-red" id="btn-cm-rechazo">Rechazo</button>
+          </div>
+        </div>
+        <div id="cm-formula-summary" class="cm-summary-box"></div>
+        <div class="dg-field mt-10">
+          <label>Dosis / Detalle administración:</label>
+          <textarea id="cm-dosis-nota" rows="3" placeholder="Ej. Se administra por vía oral con adecuada tolerancia..."></textarea>
+        </div>
+        <div class="dg-field mt-10">
+          <label>Observacion:</label>
+          <textarea id="cm-observacion" rows="3" placeholder="Registre observaciones clínicas o motivo de no realización / rechazo..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LISTADO CONTROLES MEDICAMENTO (frame_525.jpg / frame_625.jpg) -->
+  <div id="modal-listado-controles" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-xl">
+      <div class="dg-modal-header">
+        <h3>Listado Controles Medicamento</h3>
+        <button class="dg-btn-cerrar-red" data-close-modal="modal-listado-controles">× CERRAR</button>
+      </div>
+      <div class="dg-modal-body">
+        <div id="lc-formula-summary" class="cm-summary-box"></div>
+        <div class="dg-grid-scroll mt-10">
+          <table class="dg-data-grid">
+            <thead>
+              <tr>
+                <th>Modificar</th>
+                <th>Fecha ↓</th>
+                <th>Lote</th>
+                <th>C.Dosis</th>
+                <th>Cantidad</th>
+                <th>Respuesta</th>
+                <th>Dosis</th>
+                <th>Observacion</th>
+                <th>Responsable</th>
+                <th>Turno</th>
+              </tr>
+              <tr class="filter-row">
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th>
+                  <select id="lc-filter-resp">
+                    <option value="">(Todos)</option>
+                    <option value="Se Realizo">Se Realizo</option>
+                    <option value="No Se Realizo">No Se Realizo</option>
+                    <option value="Rechazo">Rechazo</option>
+                  </select>
+                </th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-listado-controles"></tbody>
+          </table>
+        </div>
+        <div class="dg-table-footer"><span id="lc-footer-count">Página 1 de 1 (0 items)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DESPACHO DE FARMACIA (ASIGNAR LOTE Y SUMINISTRO) -->
+  <div id="modal-despacho" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-md">
+      <div class="dg-modal-header">
+        <h3>Despacho de Medicamento — Farmacia</h3>
+        <button class="dg-modal-close" data-close-modal="modal-despacho">×</button>
+      </div>
+      <div class="dg-modal-body">
+        <div id="desp-formula-info" class="cm-summary-box"></div>
+        <form id="form-despacho-confirmar" class="dg-stack-form mt-10">
+          <div class="dg-field">
+            <label>Seleccione Lote Disponible:</label>
+            <select id="desp-lote-select" required></select>
+          </div>
+          <div class="dg-inline-form-grid">
+            <div class="dg-field">
+              <label>Cantidad a Despachar:</label>
+              <input type="number" id="desp-cantidad" step="1" min="1" required />
+            </div>
+            <div class="dg-field">
+              <label>Turno Digiturno Asociado (opcional):</label>
+              <select id="desp-turno-select"></select>
+            </div>
+          </div>
+          <div class="dg-field">
+            <label>Número de Suministro (auto):</label>
+            <input type="text" id="desp-num-suministro" readonly class="dg-readonly" />
+          </div>
+          <div class="dg-btn-row">
+            <button type="submit" class="dg-btn-green">
+              <svg class="dg-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Confirmar Despacho y Enviar a P.Aplicación
+            </button>
+            <button type="button" class="dg-mini-btn" data-close-modal="modal-despacho">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ALERTA DG WEB (exacta a frame_475.jpg) -->
+  <div id="modal-dg-alert" class="dg-modal-backdrop hidden" role="alertdialog" aria-modal="true">
+    <div class="dg-alert-box">
+      <div class="dg-alert-header">DG Web</div>
+      <div class="dg-alert-content">
+        <div class="dg-alert-icon" id="dg-alert-icon">×</div>
+        <p id="dg-alert-message"></p>
+      </div>
+      <div class="dg-alert-actions">
+        <button class="dg-alert-ok" id="btn-dg-alert-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: VISOR JSON / HL7 FHIR / SINCRONIZACIÓN API -->
+  <div id="modal-json" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-lg">
+      <div class="dg-modal-header">
+        <h3 id="modal-json-title">Exportación de Trazabilidad</h3>
+        <button class="dg-btn-cerrar-red" data-close-modal="modal-json">× CERRAR</button>
+      </div>
+      <div class="dg-modal-body">
+        <div class="dg-btn-row mb-8">
+          <button class="dg-btn-primary dg-btn-compact" id="btn-copy-json">Copiar JSON</button>
+          <button class="dg-mini-btn" id="btn-download-json">Descargar archivo .json</button>
+        </div>
+        <pre id="modal-json-pre" class="dg-json-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: AYUDA / LEYENDA -->
+  <div id="modal-ayuda" class="dg-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dg-modal dg-modal-md">
+      <div class="dg-modal-header">
+        <h3>Leyenda de Indicadores y Estados — DGW</h3>
+        <button class="dg-modal-close" data-close-modal="modal-ayuda">×</button>
+      </div>
+      <div class="dg-modal-body">
+        <ul class="legend-list">
+          <li><span class="leg-icon leg-blue">«</span> <strong>Sin controles aplicados todavía</strong> — fórmula lista para primera dosis.</li>
+          <li><span class="leg-icon leg-red">!</span> <strong>Dosis parcialmente aplicada / próxima aplicación programada</strong> — revise <em>Prox. Aplicación</em>.</li>
+          <li><span class="dg-applied-pill leg-pill">0/1</span> <strong>Pill roja</strong> — dosis pendiente o aplicación parcial. Pasa a verde al completar.</li>
+          <li><strong>D.Enf</strong> — Unidades devueltas por Enfermería (pendientes por recibir en Farmacia).</li>
+          <li><strong>D.Inv</strong> — Unidades ya reintegradas al inventario de Farmacia.</li>
+          <li><strong>Regla de fecha:</strong> la fecha y hora de aplicación debe ser estrictamente posterior a la fecha y hora de formulación.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE ÉXITO INFERIOR (exacto a frame_450.jpg / frame_500.jpg) -->
+  <div id="dg-toast" class="dg-toast hidden" role="status" aria-live="polite">
+    <span class="dg-toast-icon" id="dg-toast-icon">✓</span>
+    <span id="dg-toast-text"></span>
+  </div>
+
+  <script src="dgw.js"></script>
+</body>
+</html>

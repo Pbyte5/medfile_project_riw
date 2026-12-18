@@ -1,0 +1,28 @@
+<div id="modal-quick-symptom" class="modal-backdrop" onclick="if(event.target.id==='modal-quick-symptom') closeModalById('modal-quick-symptom')">
+    <div class="modal-dialog modal-med" role="dialog" aria-modal="true" aria-labelledby="quick-sym-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="quick-sym-title">Registrar síntoma</h2>
+          <p class="modal-sub">Lleva un registro de cómo te sientes para tu seguimiento.</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModalById('modal-quick-symptom')">×</button>
+      </div>
+      <form onsubmit="saveQuickSymptom(event)">
+        <div class="field"><label for="qs-desc">¿Qué síntoma presentas?</label><input id="qs-desc" type="text" placeholder="Ej. Mareo leve o erupción en la piel" required /></div>
+        <div class="field">
+          <label for="qs-med">¿Ocurrió después de tomar algún medicamento?</label>
+          <select id="qs-med"></select>
+        </div>
+        <div class="field">
+          <label for="qs-photo">Fotografía (opcional, si es un síntoma visible)</label>
+          <input id="qs-photo" type="file" accept="image/*" capture="environment" onchange="previewSymptomPhoto(this)" />
+          <div id="qs-photo-preview" class="sym-photo-preview hidden"></div>
+        </div>
+        <div id="qs-feedback" class="status-box"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModalById('modal-quick-symptom')">Cancelar</button>
+          <button type="submit" class="btn btn-teal">Guardar síntoma</button>
+        </div>
+      </form>
+    </div>
+  </div>

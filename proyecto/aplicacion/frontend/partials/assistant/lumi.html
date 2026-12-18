@@ -1,0 +1,82 @@
+<button type="button" id="ai-fab" class="ai-fab hidden" onclick="toggleAI()" aria-label="Lumi — Asistente MedFiles" title="Lumi — Asistente MedFiles">
+    <span class="ai-fab-orb"><img src="assets/img/mascot.jpg" alt="Lumi" class="ai-fab-img" /></span>
+    <span class="ai-fab-label">Lumi</span>
+  </button>
+
+<div id="ai-panel" class="ai-panel" role="dialog" aria-modal="true" aria-label="Asistente Lumi">
+    <div class="ai-atmosphere" aria-hidden="true"></div>
+
+    <div class="ai-top-bar">
+      <span class="ai-status-pill" id="ai-voice-badge">
+        <span class="ai-status-dot"></span>
+        <span>Prioridad voz</span>
+      </span>
+      <div style="display:flex;align-items:center;gap:0.4rem;">
+        <button type="button" class="ai-top-btn" onclick="resetAIChat()" title="Nueva conversación">Limpiar</button>
+        <button type="button" class="ai-close" onclick="toggleAI()" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+
+    <div id="ai-body" class="ai-body">
+      <div id="ai-hero" class="ai-hero">
+        <div class="ai-hero-orb">
+          <img src="assets/img/mascot.jpg" alt="Lumi" />
+        </div>
+        <h2 class="ai-hero-title"><span>Lumi</span> a tu manera</h2>
+        <p class="ai-hero-sub">Escucha activa primero, escritura cuando la necesites.<br />Tu asistente clínico personal.</p>
+        <button type="button" id="ai-voice-hero-btn" class="ai-voice-hero-btn" onclick="toggleVoiceListening()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span id="ai-voice-hero-lbl">Toca para hablar con Lumi</span>
+        </button>
+      </div>
+
+      <div id="ai-messages" class="ai-messages"></div>
+      <div id="ai-quick-widget" class="ai-quick-widget hidden"></div>
+    </div>
+
+    <div class="ai-bottom-dock">
+      <div class="ai-chips">
+        <button type="button" class="ai-chip" onclick="lumiQuickAction('meds')">
+          <strong>Explicar medicamentos</strong>
+          <span>Tratamientos actuales y agregados</span>
+        </button>
+        <button type="button" class="ai-chip" onclick="lumiQuickAction('appt')">
+          <strong>Agendar citas</strong>
+          <span>Cita manual o calendario</span>
+        </button>
+        <button type="button" class="ai-chip" onclick="lumiQuickAction('symptom')">
+          <strong>Registrar síntomas</strong>
+          <span>Seguimiento con foto opcional</span>
+        </button>
+        <button type="button" class="ai-chip" onclick="lumiQuickAction('dose')">
+          <strong>Registrar toma</strong>
+          <span>Confirmar dosis de hoy</span>
+        </button>
+      </div>
+
+      <form class="ai-composer" onsubmit="submitAI(event)">
+        <input id="ai-input" type="text" placeholder="Habla o escribe tu consulta..." autocomplete="off" />
+        <div class="ai-composer-bar">
+          <div class="ai-composer-modes">
+            <button type="button" id="ai-mode-voice" class="ai-mode-pill active" onclick="toggleVoiceListening()">
+              <span class="ai-mode-orb"><img src="assets/img/mascot.jpg" alt="" /></span>
+              <span id="ai-mode-voice-lbl">Escuchar</span>
+            </button>
+            <button type="button" class="ai-mode-text" onclick="focusAIWriter()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Escribir</span>
+            </button>
+          </div>
+          <div class="ai-composer-actions">
+            <button type="button" id="ai-mic-btn" class="ai-mic-btn" onclick="toggleVoiceListening()" aria-label="Escuchar por voz" title="Escuchar por voz">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </button>
+            <button type="submit" class="ai-send-btn" aria-label="Enviar" title="Enviar">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+      <div class="ai-foot">MedFiles no diagnostica, prescribe ni modifica tratamientos.</div>
+    </div>
+  </div>

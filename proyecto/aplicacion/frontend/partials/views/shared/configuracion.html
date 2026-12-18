@@ -1,0 +1,43 @@
+<section id="view-configuracion" class="view-panel">
+          <div class="page-head compact">
+            <div>
+              <h1>Configuración</h1>
+              <p class="page-sub">Perfil activo, apariencia e idioma de la aplicación.</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="list-row" style="padding:0; border-bottom:none;">
+              <span class="avatar" id="cfg-avatar" style="width:44px;height:44px;font-size:1rem;">VR</span>
+              <div class="list-row-body">
+                <div class="list-row-title" id="cfg-user-name">Valentina Rojas</div>
+                <div class="list-row-sub" id="cfg-user-role">Paciente</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-list">
+              <div class="list-row">
+                <div class="list-row-body">
+                  <div class="list-row-title">Modo oscuro</div>
+                  <div class="list-row-sub">Cambia entre fondo claro y fondo oscuro.</div>
+                </div>
+                <label class="switch" title="Modo oscuro">
+                  <input type="checkbox" id="cfg-dark-toggle" onchange="toggleDark()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="list-row-body">
+                  <div class="list-row-title">Idioma</div>
+                  <div class="list-row-sub">Selecciona el idioma de la interfaz.</div>
+                </div>
+                <div class="subtabs">
+                  <button type="button" class="subtab-btn active" id="cfg-lang-es" onclick="setLang('es')">ES</button>
+                  <button type="button" class="subtab-btn" id="cfg-lang-en" onclick="setLang('en')">EN</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>

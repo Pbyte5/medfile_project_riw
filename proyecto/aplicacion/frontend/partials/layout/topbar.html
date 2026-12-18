@@ -1,0 +1,57 @@
+<header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" onclick="toggleSidebar(event)" aria-label="Abrir menú">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <span class="view-label" data-i18n="viewLabel">VER</span>
+          <select id="role-select" class="role-select" onchange="changeRole(this.value)">
+            <option value="paciente">Paciente</option>
+            <option value="medico">Médico</option>
+            <option value="qf">QF</option>
+            <option value="farmacia">Farmacia</option>
+            <option value="admin">Administración</option>
+          </select>
+        </div>
+
+        <div id="topbar-center-title" class="topbar-center hidden">
+          <strong>Horario / Calendario</strong>
+        </div>
+
+        <div class="topbar-right">
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" onclick="toggleNotifs(event)" aria-label="Notificaciones">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notif-badge" id="notif-count">2</span>
+            </button>
+            <div id="notif-popover" class="notif-popover" onclick="event.stopPropagation()">
+              <div class="notif-head">
+                <strong data-i18n="notifsTitle">Notificaciones</strong>
+                <span>2 nuevas</span>
+              </div>
+              <div class="notif-item" onclick="closePopovers(); navigate('citas')">
+                <span class="notif-icon">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <div>
+                  <div class="notif-item-title">Cita próxima</div>
+                  <div class="notif-item-sub">Medicina general · 18 de mayo · 10:00 AM</div>
+                </div>
+              </div>
+              <div class="notif-item" onclick="closePopovers(); navigate('documentos')">
+                <span class="notif-icon">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                </span>
+                <div>
+                  <div class="notif-item-title">Documento disponible</div>
+                  <div class="notif-item-sub">Resultados Laboratorio importados desde IPS</div>
+                </div>
+              </div>
+              <button type="button" class="notif-foot" onclick="closePopovers(); navigate('seguimiento')">Ver todas</button>
+            </div>
+          </div>
+        </div>
+      </header>

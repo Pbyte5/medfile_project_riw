@@ -1,0 +1,129 @@
+<section id="login-page" class="login-page">
+    <div class="login-blob login-blob-1" aria-hidden="true"></div>
+    <div class="login-blob login-blob-2" aria-hidden="true"></div>
+    <div class="login-blob login-blob-3" aria-hidden="true"></div>
+
+    <div class="auth-card">
+      <div class="auth-top">
+        <button type="button" id="auth-back-btn" class="auth-top-btn hidden" onclick="setAuthMode('login')" aria-label="Volver a iniciar sesión">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <span id="auth-top-spacer"></span>
+        <button type="button" class="auth-lang-btn" onclick="toggleLang()" data-lang-btn>ES</button>
+      </div>
+
+      <div class="auth-brand">
+        <div class="auth-logo-wrap">
+          <img src="assets/img/logo.png" alt="MedFiles" />
+        </div>
+        <h1 class="auth-title">Med<span>Files</span></h1>
+        <p class="auth-subtitle" id="auth-subtitle">Acceso institucional</p>
+      </div>
+
+      <!-- MODO PERSONAL (ESCRITORIO: Usuario + Contraseña) -->
+      <form id="form-staff" class="auth-form" onsubmit="handleStaffLogin(event)">
+        <div class="auth-field">
+          <label for="staff-user" class="sr-only">Usuario o correo</label>
+          <input id="staff-user" type="text" value="admin@medfiles.co" placeholder="Usuario o correo institucional" autocomplete="username" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="staff-pass" class="sr-only">Contraseña</label>
+          <input id="staff-pass" type="password" value="••••••••" placeholder="Contraseña" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-field" style="margin-bottom:0.85rem;">
+          <label for="staff-role" class="auth-mini-label">Rol</label>
+          <select id="staff-role" class="auth-select">
+            <option value="admin">Administrador / TI</option>
+            <option value="qf">Químico Farmacéutico (QF)</option>
+            <option value="medico">Médico</option>
+            <option value="farmacia">Farmacia</option>
+          </select>
+        </div>
+
+        <div class="auth-forgot">
+          <a href="#" onclick="event.preventDefault(); showAuthMsg('Contacta al administrador de TI para restablecer tu contraseña.', 'staff')">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <label class="auth-remember">
+          <input type="checkbox" checked />
+          <span>Recordarme</span>
+        </label>
+
+        <div id="auth-msg-staff" class="auth-msg hidden"></div>
+
+        <button type="submit" class="auth-submit">Ingresar</button>
+
+        <div class="auth-switch">
+          <span>¿Eres paciente?</span>
+          <button type="button" onclick="setAuthMode('login')">Entrar con cédula y PIN</button>
+        </div>
+      </form>
+
+      <!-- MODO PACIENTE (MÓVIL: Cédula + PIN) -->
+      <form id="form-login" class="auth-form hidden" onsubmit="handleLogin(event)">
+        <div class="auth-field">
+          <label for="login-cedula" class="sr-only">Cédula</label>
+          <input id="login-cedula" type="text" inputmode="numeric" pattern="[0-9]*" value="123456789" placeholder="Cédula" autocomplete="username" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="login-pin" class="sr-only">PIN</label>
+          <input id="login-pin" type="password" inputmode="numeric" maxlength="6" value="1234" placeholder="PIN (4 a 6 dígitos)" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-forgot">
+          <a href="#" onclick="event.preventDefault(); showAuthMsg('Contacta a tu IPS o soporte para restablecer tu PIN.', 'login')">¿Olvidaste tu PIN?</a>
+        </div>
+
+        <label class="auth-remember">
+          <input type="checkbox" id="login-remember" checked />
+          <span>Recordarme</span>
+        </label>
+
+        <div id="auth-msg-login" class="auth-msg hidden"></div>
+
+        <button type="submit" class="auth-submit">Ingresar</button>
+
+        <div class="auth-switch">
+          <span>¿No tienes cuenta?</span>
+          <button type="button" onclick="setAuthMode('register')">Crear cuenta</button>
+        </div>
+      </form>
+
+      <!-- MODO REGISTRO PACIENTE -->
+      <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="auth-field">
+          <label for="reg-nombre" class="sr-only">Nombre completo</label>
+          <input id="reg-nombre" type="text" placeholder="Nombre completo" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-cedula" class="sr-only">Cédula</label>
+          <input id="reg-cedula" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Cédula" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-pin" class="sr-only">Crear PIN</label>
+          <input id="reg-pin" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="Crear PIN (4 a 6 dígitos)" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-pin2" class="sr-only">Confirmar PIN</label>
+          <input id="reg-pin2" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="Confirmar PIN" required />
+        </div>
+
+        <div id="auth-msg-reg" class="auth-msg hidden"></div>
+
+        <button type="submit" class="auth-submit" style="margin-top:1.15rem;">Crear cuenta</button>
+
+        <div class="auth-switch">
+          <span>¿Ya tienes cuenta?</span>
+          <button type="button" onclick="setAuthMode('login')">Ingresar</button>
+        </div>
+      </form>
+    </div>
+  </section>

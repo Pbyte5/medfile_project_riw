@@ -1,0 +1,104 @@
+<div id="modal-fuente" class="modal-backdrop" onclick="onBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="editor-titulo">
+      <div class="modal-head">
+        <div>
+          <h2 id="editor-titulo">Nueva conexión</h2>
+          <p class="modal-sub">Configura un origen de datos de solo lectura.</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Cerrar" onclick="cerrarModal()">×</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" placeholder="Ej. IPS Norte — Fórmulas" />
+          </div>
+          <div class="field">
+            <label for="tipo">Conector</label>
+            <select id="tipo" onchange="toggleOrigen()">
+              <option value="mssql">SQL Server</option>
+              <option value="sqlite">SQLite local</option>
+              <option value="fhir">HL7 FHIR</option>
+              <option value="api">API REST</option>
+              <option value="csv">Archivo CSV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="entidad_tipo">Entidad</label>
+            <select id="entidad_tipo">
+              <option value="IPS">IPS / Clínica</option>
+              <option value="EPS">EPS / Asegurador</option>
+              <option value="Droguería">Droguería</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="freq">Frecuencia</label>
+            <select id="freq">
+              <option value="5" selected>Cada 5 minutos</option>
+              <option value="1">Cada 1 minuto</option>
+              <option value="15">Cada 15 minutos</option>
+              <option value="60">Cada 60 minutos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Acceso</div>
+        <div class="form-grid form-grid-host">
+          <div class="field">
+            <label for="host" id="lbl-host">Servidor / Host</label>
+            <input id="host" type="text" placeholder="10.10.20.15 o sql.ips.local" />
+          </div>
+          <div class="field" id="wrap-port">
+            <label for="port">Puerto</label>
+            <input id="port" type="number" value="1433" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:0.9rem;">
+          <div class="field" id="wrap-db">
+            <label for="db">Base de datos</label>
+            <input id="db" type="text" placeholder="DG_PROD" />
+          </div>
+          <div class="field" id="wrap-vista">
+            <label for="vista">Vista de lectura</label>
+            <input id="vista" type="text" value="dbo.vw_farma_trazabilidad" />
+          </div>
+          <div class="field" id="wrap-user">
+            <label for="user">Usuario (solo lectura)</label>
+            <input id="user" type="text" placeholder="usr_medfiles_ro" />
+          </div>
+          <div class="field" id="wrap-secret">
+            <label for="secret">Contraseña / API Key</label>
+            <input id="secret" type="password" placeholder="••••••••••••" />
+          </div>
+        </div>
+        <div class="field-hint" id="hint-secret" style="margin-top:0.45rem;">Se guarda en el servidor y nunca se muestra al cliente.</div>
+      </div>
+
+      <details class="modal-advanced">
+        <summary>Opciones avanzadas</summary>
+        <div class="form-grid" style="margin-top:0.85rem;">
+          <div class="field">
+            <label for="campo_inc">Campo incremental</label>
+            <input id="campo_inc" type="text" value="fecha_actualizacion" />
+          </div>
+          <div class="field">
+            <label for="centro">Sede (opcional)</label>
+            <input id="centro" type="text" placeholder="Ej. Sede Norte" />
+          </div>
+        </div>
+      </details>
+
+      <div id="status-conexion" class="status-box"></div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-probar" class="btn" onclick="probarConexion()">Probar conexión</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn" onclick="cerrarModal()">Cancelar</button>
+          <button type="button" class="btn btn-teal" onclick="guardarFuente()">Guardar conexión</button>
+        </div>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,4 @@
+# Dependencia opcional para conectar FastAPI con Microsoft SQL Server.
+# pymssql incluye FreeTDS compilado en wheels Linux/Windows/macOS sin instalar
+# msodbcsql18 manualmente.
+pymssql

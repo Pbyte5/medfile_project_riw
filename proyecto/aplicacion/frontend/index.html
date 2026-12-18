@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedFiles — Connected Care</title>
+  <link rel="icon" href="assets/img/logo.png" type="image/png" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- Auth & transición -->
+  <div id="mount-auth"></div>
+
+  <!-- Shell principal de la aplicación -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeSidebar()"></div>
+    <div id="mount-sidebar" class="mount-slot"></div>
+    <div class="main-col">
+      <div id="mount-topbar" class="mount-slot"></div>
+      <main id="mount-views" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Navegación móvil, modales y asistente Lumi -->
+  <div id="mount-chrome"></div>
+  <div id="mount-modals"></div>
+  <div id="mount-assistant"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

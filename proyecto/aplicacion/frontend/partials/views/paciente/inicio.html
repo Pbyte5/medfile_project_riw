@@ -1,0 +1,70 @@
+<section id="view-inicio" class="view-panel active">
+          <div class="pt-head pt-hero-banner">
+            <div>
+              <h1 data-i18n="greeting">Buenos días, Valentina</h1>
+              <p class="pt-date" data-i18n="greetingDate">Martes, 18 de mayo</p>
+            </div>
+            <button type="button" class="pt-cal-shortcut" onclick="navigate('horario')" title="Horario / Calendario">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Horario / Calendario</span>
+            </button>
+          </div>
+
+          <!-- 1. SECCIÓN PRINCIPAL ARRIBA: SIGUIENTES TOMAS -->
+          <div class="section-bar" style="margin-top:0.4rem;">
+            <h2>Siguientes tomas</h2>
+            <button type="button" class="section-link" onclick="navigate('horario')">Ver horario →</button>
+          </div>
+          <div id="home-meds-list" class="pt-meds-list"></div>
+
+          <!-- 2. DEBAJO: PRÓXIMA CITA COMPACTA -->
+          <div class="section-bar" style="margin-top:1.35rem;">
+            <h2>Próxima cita</h2>
+          </div>
+          <button type="button" class="pt-appt-card" onclick="navigate('citas')">
+            <span class="pt-appt-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span class="pt-appt-body">
+              <span class="pt-appt-title">Medicina general</span>
+              <span class="pt-appt-sub">Dra. Laura Cárdenas · IPS Norte</span>
+            </span>
+            <span class="pt-appt-when">
+              <strong>18 May</strong>
+              <span>10:00 AM</span>
+            </span>
+          </button>
+
+          <!-- 3. DEBAJO: ACCESOS RÁPIDOS (fila horizontal de íconos) -->
+          <div class="section-bar" style="margin-top:1.35rem;">
+            <h2>Accesos rápidos</h2>
+          </div>
+          <div class="pt-quick-row" aria-label="Accesos rápidos">
+            <button type="button" class="pt-qicon-btn" onclick="navigate('citas')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+              <span>Citas</span>
+            </button>
+            <button type="button" class="pt-qicon-btn" onclick="navigate('tratamientos')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg></span>
+              <span>Tratamientos</span>
+            </button>
+            <button type="button" class="pt-qicon-btn" onclick="navigate('documentos')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <span>Documentos</span>
+            </button>
+            <button type="button" class="pt-qicon-btn" onclick="navigate('laboratorios')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></span>
+              <span>Laboratorios</span>
+            </button>
+            <button type="button" class="pt-qicon-btn" onclick="navigate('adherencia')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg></span>
+              <span>Adherencia</span>
+            </button>
+            <button type="button" class="pt-qicon-btn" onclick="navigate('seguimiento')">
+              <span class="pt-qicon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+              <span>Seguimiento</span>
+            </button>
+          </div>
+
+
+        </section>

@@ -1,0 +1,36 @@
+<section id="view-laboratorios" class="view-panel">
+          <div class="page-head compact">
+            <div>
+              <h1>Laboratorios</h1>
+              <p class="page-sub">Resultados importados y carga de exámenes externos.</p>
+            </div>
+          </div>
+          <div class="info-banner">
+            <span>ℹ</span>
+            <span>Integración de solo lectura: MedFiles no crea, edita ni cancela registros institucionales.</span>
+          </div>
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-head">
+              <div>
+                <h2>Resumen completo de examen</h2>
+                <div class="list-row-sub">Dra. Laura Cárdenas · IPS Central · 16 May 2026</div>
+              </div>
+              <span class="pill pill-info">Panel clínico</span>
+            </div>
+            <div id="labs-summary-container"></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h2>Resultados importados</h2></div>
+              <div id="labs-list" class="row-list"></div>
+            </div>
+            <div class="card">
+              <h2 style="margin:0 0 0.35rem;">Agregar resultado externo</h2>
+              <p class="page-sub" style="margin-bottom:1.1rem;font-size:0.8rem;">Para exámenes hospitalarios o externos. Conservamos el archivo original y su estado.</p>
+              <input id="lab-file-input" type="file" accept=".pdf,image/*" class="hidden" onchange="onLabFileSelected(this)" />
+              <button type="button" class="btn btn-teal" style="width:100%;margin-bottom:0.6rem;" onclick="document.getElementById('lab-file-input').click()">+ PDF, imagen o cámara</button>
+              <button type="button" class="btn" style="width:100%;" onclick="alert('Carga guiada por voz disponible próximamente.')">Cargar resultado por voz</button>
+              <div id="lab-upload-note" class="upload-note hidden"></div>
+            </div>
+          </div>
+        </section>

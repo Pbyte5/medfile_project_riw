@@ -1,0 +1,72 @@
+# =============================================================================
+# Levanta SQL Server 2022 + inicialización automática + API FastAPI / DGW Web.
+# Requiere ~2 GB de RAM y ~2 GB de disco libres para la imagen de SQL Server.
+#
+# Uso:
+#   docker compose -f docker-compose.sqlserver.yml up --build
+#
+# Interfaz DGW:      http://localhost:8000/dgw/
+# API / Swagger:     http://localhost:8000/docs
+# Vista de cambios:  http://localhost:8000/dgw/api/vistas/cambios?desde_seq=0
+# SQL Server (SSMS / DBeaver): localhost,1433 (DB: DGW_Simulador)
+# =============================================================================
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dgw-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-DgwSaAdmin#Dev2026}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./docker/sqlserver:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  sqlserver-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dgw-sqlserver-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_HOST: sqlserver
+      MSSQL_PORT: "1433"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-DgwSaAdmin#Dev2026}"
+    volumes:
+      - ./docker/sqlserver:/scripts:ro
+    entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.sqlserver
+    container_name: dgw-api-sqlserver
+    depends_on:
+      sqlserver-init:
+        condition: service_completed_successfully
+    command: uvicorn api:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DB_BACKEND: sqlserver
+      MSSQL_HOST: sqlserver
+      MSSQL_PORT: "1433"
+      MSSQL_DB: DGW_Simulador
+      MSSQL_USER: "${MSSQL_USER:-dgw_writer}"
+      MSSQL_PASSWORD: "${MSSQL_PASSWORD:-DgwWriter#Dev2026}"
+      MSSQL_READER_USER: "${MSSQL_READER_USER:-app_reader}"
+      MSSQL_READER_PASSWORD: "${MSSQL_READER_PASSWORD:-AppReader#Dev2026}"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+volumes:
+  mssql_data:

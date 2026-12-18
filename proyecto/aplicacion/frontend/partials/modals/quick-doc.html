@@ -1,0 +1,28 @@
+<div id="modal-quick-doc" class="modal-backdrop" onclick="if(event.target.id==='modal-quick-doc') closeModalById('modal-quick-doc')">
+    <div class="modal-dialog modal-med" role="dialog" aria-modal="true" aria-labelledby="quick-doc-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="quick-doc-title">Agregar documento</h2>
+          <p class="modal-sub">Guarda resultados externos, órdenes o fórmulas en PDF/imagen.</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModalById('modal-quick-doc')">×</button>
+      </div>
+      <form onsubmit="saveQuickDoc(event)">
+        <div class="field"><label for="qd-title">Nombre del documento</label><input id="qd-title" type="text" placeholder="Ej. Examen de tiroides" required /></div>
+        <div class="field">
+          <label for="qd-type">Tipo</label>
+          <select id="qd-type">
+            <option>Resultados Laboratorio</option>
+            <option>Fórmula médica</option>
+            <option>Resumen de atención</option>
+            <option>Imagen diagnóstica</option>
+          </select>
+        </div>
+        <div class="field"><label for="qd-file">Archivo (PDF o imagen)</label><input id="qd-file" type="file" accept=".pdf,image/*" required /></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModalById('modal-quick-doc')">Cancelar</button>
+          <button type="submit" class="btn btn-teal">Guardar documento</button>
+        </div>
+      </form>
+    </div>
+  </div>

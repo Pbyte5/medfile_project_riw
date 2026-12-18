@@ -1,0 +1,35 @@
+<section id="view-adherencia" class="view-panel">
+          <div class="page-head compact">
+            <div>
+              <h1>Adherencia</h1>
+              <p class="page-sub">Registro personal de tomas y recordatorios.</p>
+            </div>
+          </div>
+          <div class="info-banner">
+            <span>ℹ</span>
+            <span>Integración de solo lectura: MedFiles no modifica prescripciones institucionales.</span>
+          </div>
+          <div class="two-col-eq">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 style="margin:0;">Metformina 850 mg</h2>
+                  <div class="list-row-sub">Cada 12 horas · Medicamento recetado</div>
+                </div>
+                <span class="pill pill-info">Próxima toma</span>
+              </div>
+              <div class="dose-time">8:00 PM</div>
+              <div style="font-size:0.86rem;font-weight:600;margin-bottom:0.2rem;">¿Qué ocurrió con esta dosis?</div>
+              <div class="list-row-sub" style="margin-bottom:0.75rem;">Tu registro se almacena como historial de soporte</div>
+              <div class="dose-actions">
+                <button type="button" class="btn btn-teal" onclick="registrarToma('Tomada')">Tomada</button>
+                <button type="button" class="btn" onclick="registrarToma('No tomada')">No tomada</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Historial de adherencia</h2></div>
+              <div id="adh-list" class="row-list"></div>
+              <button type="button" class="btn" style="width:100%;margin-top:1rem;" onclick="registrarToma('Confirmada')">Confirmar hora de primera dosis</button>
+            </div>
+          </div>
+        </section>

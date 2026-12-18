@@ -1,0 +1,135 @@
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .quick-grid, .meds-grid { grid-template-columns: repeat(2, 1fr); }
+  .summary-row, .two-col, .two-col-eq, .bottom-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+
+  /* Drawer lateral deslizable estilo video */
+  .app-shell { flex-direction: column; }
+  .topbar .mobile-menu-btn { display: inline-flex; }
+  .sidebar-close-btn { display: inline-flex; }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 33, 68, 0.35);
+    z-index: 200;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 288px;
+    max-width: 84vw;
+    height: 100vh;
+    z-index: 250;
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+    box-shadow: var(--shadow-lg);
+    padding: 1.25rem 1rem 1.35rem;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  /* Topbar compacta en una sola línea */
+  .topbar {
+    padding: 0 0.85rem;
+    height: 56px;
+    gap: 0.5rem;
+  }
+  .view-label { display: none; }
+  .role-select { display: none; }
+  .topbar-right { gap: 0.35rem; }
+  .icon-btn { width: 32px; height: 32px; }
+  .lang-btn { height: 32px; padding: 0 0.45rem; font-size: 0.8125rem; }
+  .user-pill { padding: 0.15rem; border: none; background: transparent; }
+  .user-meta { display: none; }
+
+  /* Contenido principal y cabeceras */
+  .pt-cal-shortcut { display: none; }
+  .content { padding: 1.15rem 1rem 8.5rem; }
+  .page-head { align-items: stretch; gap: 0.8rem; margin-bottom: 1.1rem; }
+  .page-head h1, .page-head.compact h1 { font-size: 1.48rem; }
+
+  /* Grillas a una columna como el video; accesos rápidos en 2x3 compacto y ordenado */
+  .meds-grid,
+  .kpi-row-2,
+  .followup-grid,
+  .form-grid,
+  .vitals-grid { grid-template-columns: 1fr; }
+
+  .quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem;
+  }
+  .quick-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.85rem 0.9rem;
+  }
+  .qc-arrow { display: none; }
+
+  .summary-kpis { gap: 0.65rem; }
+  .kpi-num { font-size: 1.45rem; }
+
+  /* Citas y Documentos estilo tarjeta móvil */
+  #view-citas .list-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.9rem 0.85rem;
+    margin-bottom: 0.65rem;
+    border: 1px solid #aee6ff;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 0 14px rgba(158, 226, 255, 0.28);
+  }
+  #view-citas .date-col {
+    width: auto;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    font-size: 0.8125rem;
+  }
+  #view-documentos .list-row {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .search-wrap, .search-input { width: 100%; min-width: 0; }
+
+  /* Tratamientos */
+  .rx-head { flex-direction: column; gap: 0.6rem; }
+  .rx-med-row { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+  /* Conexiones: scroll horizontal seguro en móvil */
+  .conn-toolbar { flex-direction: column; align-items: stretch; }
+  .subtabs { width: 100%; }
+  .subtab-btn { flex: 1; text-align: center; }
+  .conn-table-card { overflow-x: auto; }
+  .modal-dialog { padding: 1.15rem; }
+
+  /* Lumi botón y chat inmersivo en móvil */
+  .ai-fab { height: 44px; right: 14px; bottom: 86px; }
+  .ai-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+    transform-origin: bottom center;
+    transform: translateY(28px);
+  }
+  .ai-panel.open {
+    transform: translateY(0);
+  }
+}

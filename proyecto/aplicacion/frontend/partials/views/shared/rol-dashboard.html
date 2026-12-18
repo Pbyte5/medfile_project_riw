@@ -1,0 +1,57 @@
+<section id="view-rol-dashboard" class="view-panel">
+          <div class="page-head compact">
+            <div>
+              <h1 id="rol-title">Pacientes asignados</h1>
+              <p class="page-sub" id="rol-sub">Revisa historias compartidas, valida registros y emite prescripciones.</p>
+            </div>
+            <button type="button" class="btn btn-teal hidden" id="rol-admin-conn-btn" onclick="navigate('conexiones')">Gestionar conexiones →</button>
+          </div>
+          <div class="kpi-row-2">
+            <div class="kpi-card">
+              <div class="eyebrow" id="rol-kpi1-lbl">PACIENTES ACTIVOS</div>
+              <div class="kpi-num" id="rol-kpi1-val">18</div>
+              <div class="progress-track"><div class="progress-fill" id="rol-kpi1-bar" style="width:72%"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="eyebrow" id="rol-kpi2-lbl">CITAS DE HOY</div>
+              <div class="kpi-num" id="rol-kpi2-val">4</div>
+              <div class="progress-track"><div class="progress-fill" id="rol-kpi2-bar" style="width:38%"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Actividad prioritaria</h2>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="search-input" type="text" placeholder="Buscar..." />
+              </div>
+            </div>
+            <div class="row-list">
+              <div class="list-row">
+                <span class="avatar">CT</span>
+                <div class="list-row-body">
+                  <div class="list-row-title">Camila Torres</div>
+                  <div class="list-row-sub">Seguimiento activo · Actualizado hoy</div>
+                </div>
+                <span class="pill pill-warn">Pendiente</span>
+              </div>
+              <div class="list-row">
+                <span class="avatar">AG</span>
+                <div class="list-row-body">
+                  <div class="list-row-title">Andrés Gómez</div>
+                  <div class="list-row-sub">Seguimiento activo · Actualizado hoy</div>
+                </div>
+                <span class="pill pill-ok">En revisión</span>
+              </div>
+              <div class="list-row">
+                <span class="avatar">LM</span>
+                <div class="list-row-body">
+                  <div class="list-row-title">Lucía Martínez</div>
+                  <div class="list-row-sub">Seguimiento activo · Actualizado hoy</div>
+                </div>
+                <span class="pill pill-ok">En revisión</span>
+              </div>
+            </div>
+          </div>
+          <div class="disclaimer">El acceso está limitado por rol. Toda consulta conserva usuario, fecha, fuente y registro de auditoría.</div>
+        </section>

@@ -1,0 +1,126 @@
+/* MedFiles Design Tokens — Light & Dark Modes (synced with DESIGN.md) */
+
+:root {
+  --bg: #f8fbfd;
+  --bg-subtle: #f1f6fb;
+  --surface: #ffffff;
+  --surface-hover: #f5f9fd;
+  --border: #e4edf6;
+  --border-strong: #cad8e7;
+  --text: #092242;
+  --text-secondary: #31465e;
+  --muted: #556b82;
+
+  /* Paleta MedFiles (suave y calibrada según referencia) */
+  --logo-navy: #071A3D;
+  --logo-blue: #0b448e;
+  --logo-azure: #0c6ca3;
+  --logo-cyan: #5fb8e8;
+  --logo-ice: #e8f5fc;
+
+  /* Brand MedFiles (contraste >= 4.5:1) */
+  --brand-blue: #0b448e;
+  --brand-blue-hover: #072a5c;
+  --brand-navy: #071A3D;
+  --teal: #0c6ca3;
+  --teal-hover: #0b448e;
+  --teal-soft: #e7f5fc;
+  --teal-border: #c9e4f5;
+
+  /* Superficies de tarjetas y menú */
+  --med-card-bg: #f1f7fc;
+  --med-card-hover: #e8f2fa;
+  --med-card-border: #e2eef8;
+  --med-card-done-bg: #f6f9fc;
+  --quick-card-bg: #ffffff;
+  --quick-card-hover: #f5fafe;
+  --quick-icon-bg: #eaf4fc;
+  --quick-icon-color: #0e4f91;
+  --nav-active-bg: #e7f5fc;
+  --nav-active-text: #092242;
+  --nav-active-icon: #0f70a6;
+  --bottom-nav-bg: #ffffff;
+  --appt-gradient: linear-gradient(135deg, #092447 0%, #0d417a 58%, #115396 100%);
+  --appt-surface: radial-gradient(ellipse 72% 110% at 96% 112%, rgba(135, 220, 255, 0.52) 0%, rgba(56, 189, 248, 0.22) 32%, rgba(17, 83, 150, 0) 64%), linear-gradient(135deg, #092447 0%, #0d417a 58%, #115396 100%);
+  --appt-border: rgba(255, 255, 255, 0.12);
+  --appt-glow: 0 8px 20px rgba(9, 34, 66, 0.14);
+
+  /* Semantic pills (pasteles suaves, contraste >= 4.5:1) */
+  --ok-bg: #e9f4fc;
+  --ok-text: #0d4a8a;
+  --warn-bg: #fef5e3;
+  --warn-text: #8a5205;
+  --err-bg: #fdeeee;
+  --err-text: #a62630;
+  --info-bg: #f1f6fb;
+  --info-border: #e1ebf5;
+  --info-text: #3b536b;
+  --neutral-bg: #eff3f8;
+  --neutral-text: #44596e;
+
+  --shadow-sm: 0 2px 8px rgba(9, 34, 66, 0.035);
+  --shadow-md: 0 8px 24px rgba(9, 34, 66, 0.07);
+  --shadow-lg: 0 22px 52px rgba(9, 34, 66, 0.2);
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 14px;
+  --sidebar-w: 258px;
+  --topbar-h: 64px;
+}
+
+body.dark {
+  --bg: #0c1623;
+  --bg-subtle: #122032;
+  --surface: #142336;
+  --surface-hover: #1a2d44;
+  --border: #22354c;
+  --border-strong: #324c6b;
+  --text: #f0f5fa;
+  --text-secondary: #c2d2e2;
+  --muted: #98afc6;
+
+  --brand-blue: #38bdf8;
+  --brand-blue-hover: #64cdfa;
+  --teal: #38bdf8;
+  --teal-hover: #64cdfa;
+  --teal-soft: rgba(56, 189, 248, 0.14);
+  --teal-border: rgba(56, 189, 248, 0.34);
+
+  --med-card-bg: #16273c;
+  --med-card-hover: #1b2f48;
+  --med-card-border: #243952;
+  --med-card-done-bg: #122031;
+  --quick-card-bg: #142336;
+  --quick-card-hover: #1a2d44;
+  --quick-icon-bg: rgba(56, 189, 248, 0.14);
+  --quick-icon-color: #7dd3fc;
+  --nav-active-bg: rgba(56, 189, 248, 0.14);
+  --nav-active-text: #f0f5fa;
+  --nav-active-icon: #7dd3fc;
+  --bottom-nav-bg: #1c314a;
+  --appt-gradient: linear-gradient(135deg, #0b223f 0%, #103a6b 60%, #154b87 100%);
+  --appt-surface: radial-gradient(ellipse 72% 110% at 96% 112%, rgba(125, 211, 252, 0.44) 0%, rgba(56, 189, 248, 0.18) 32%, rgba(21, 75, 135, 0) 64%), linear-gradient(135deg, #0b223f 0%, #103a6b 60%, #154b87 100%);
+  --appt-border: rgba(255, 255, 255, 0.1);
+  --appt-glow: 0 8px 22px rgba(0, 0, 0, 0.35);
+
+  --ok-bg: rgba(56, 189, 248, 0.18);
+  --ok-text: #bae6fd;
+  --warn-bg: rgba(217, 119, 6, 0.2);
+  --warn-text: #fde68a;
+  --err-bg: rgba(220, 38, 38, 0.2);
+  --err-text: #fecaca;
+  --info-bg: rgba(56, 189, 248, 0.1);
+  --info-border: rgba(56, 189, 248, 0.22);
+  --info-text: #cbd8e6;
+  --neutral-bg: #1e3148;
+  --neutral-text: #cbd8e6;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
+* {
+  box-sizing: border-box;
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Bases de datos locales
+proyecto/simulador/simulador/simulador.db
+proyecto/aplicacion/farmatrace.db
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Variables de entorno y logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Herramientas locales y sistema operativo
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

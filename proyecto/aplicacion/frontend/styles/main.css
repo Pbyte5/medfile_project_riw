@@ -1,0 +1,12 @@
+/* MedFiles — Stylesheet Entry Point (Modular Cascade) */
+@import url("./01-tokens.css");
+@import url("./02-base.css");
+@import url("./03-layout.css");
+@import url("./04-components.css");
+@import url("./views/auth.css");
+@import url("./views/paciente.css");
+@import url("./views/labs-viewer.css");
+@import url("./views/conexiones.css");
+@import url("./views/qf.css");
+@import url("./views/lumi.css");
+@import url("./responsive.css");

@@ -1,0 +1,72 @@
+<section id="view-horario" class="view-panel">
+          <div class="horario-tabs-bar">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" id="htab-btn-horario" onclick="switchHorarioTab('horario')">Horario</button>
+              <button type="button" class="subtab-btn" id="htab-btn-calendario" onclick="switchHorarioTab('calendario')">Calendario de citas</button>
+            </div>
+            <span class="pt-date" id="horario-month-hint" style="margin:0;">Mayo 2026</span>
+          </div>
+
+          <div id="htab-panel-horario">
+            <div id="week-strip-horario" class="pt-cal-strip" aria-label="Días de la semana"></div>
+            <div id="timeline-container" class="pt-timeline"></div>
+          </div>
+
+          <div id="htab-panel-calendario" class="hidden">
+            <div class="card cal-month-card" style="margin-bottom:1rem;">
+              <div class="cal-month-head">
+                <button type="button" class="icon-btn" onclick="changeCalendarMonth(-1)" aria-label="Mes anterior">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <strong id="cal-month-label" class="cal-month-title">Mayo 2026</strong>
+                <button type="button" class="icon-btn" onclick="changeCalendarMonth(1)" aria-label="Mes siguiente">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+              <div class="cal-weekdays" aria-hidden="true">
+                <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+              </div>
+              <div id="cal-month-grid" class="cal-month-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="margin-bottom:0.75rem;">
+                <div>
+                  <h2 id="cal-selected-date-title">18 de mayo de 2026</h2>
+                  <div class="list-row-sub" id="cal-selected-date-sub">Citas médicas asignadas para este día</div>
+                </div>
+              </div>
+              <div id="cal-day-citas" class="row-list" style="margin-bottom:1rem;"></div>
+
+              <div class="cal-assign-box">
+                <div class="modal-section-title" style="margin-bottom:0.7rem;">Asignar cita médica en esta fecha</div>
+                <form onsubmit="assignCalendarAppt(event)">
+                  <div class="form-grid">
+                    <div class="field" style="margin-bottom:0;">
+                      <label for="cal-appt-type">Tipo de cita</label>
+                      <select id="cal-appt-type">
+                        <option>Medicina general</option>
+                        <option>Control / Seguimiento</option>
+                        <option>Especialista</option>
+                        <option>Laboratorio clínico</option>
+                        <option>Imagen diagnóstica</option>
+                        <option>Odontología</option>
+                      </select>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label for="cal-appt-time">Hora</label>
+                      <input id="cal-appt-time" type="text" value="10:00 AM" placeholder="Ej. 10:00 AM" required />
+                    </div>
+                  </div>
+                  <div class="field" style="margin-top:0.75rem;margin-bottom:0.85rem;">
+                    <label for="cal-appt-doc">Médico / IPS o sede</label>
+                    <input id="cal-appt-doc" type="text" placeholder="Ej. Dra. Laura Cárdenas · IPS Norte" required />
+                  </div>
+                  <div class="field-hint" style="margin-bottom:0.75rem;">Se guardará con etiqueta <strong>Elaboración propia</strong>.</div>
+                  <button type="submit" class="btn btn-teal" style="width:100%;">Asignar cita en calendario</button>
+                </form>
+                <div id="cal-assign-status" class="status-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>

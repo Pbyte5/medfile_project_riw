@@ -1,0 +1,12 @@
+# Dockerfile extendido para correr la API conectada a Microsoft SQL Server.
+# No modifica Dockerfile original para mantener intacto el modo ligero con SQLite.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt requirements-sqlserver.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-sqlserver.txt
+
+COPY . .
+
+EXPOSE 8000

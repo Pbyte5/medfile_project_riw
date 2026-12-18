@@ -1,0 +1,123 @@
+<section id="view-conexiones" class="view-panel">
+          <div class="page-head compact">
+            <div>
+              <h1>Conexiones e integraciones</h1>
+              <p class="page-sub">Conecta múltiples orígenes (SQL Server, SQLite, HL7 FHIR, API REST, CSV) hacia el modelo canónico de MedFiles.</p>
+            </div>
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-teal btn-sm" onclick="abrirModalNueva()">+ Nueva conexión</button>
+            </div>
+          </div>
+
+          <div class="info-banner">
+            <span>ℹ</span>
+            <span>Integración de solo lectura: MedFiles consulta vistas y endpoints autorizados sin modificar las bases de datos institucionales.</span>
+          </div>
+
+          <!-- Subtabs: Fuentes vs Mapeo -->
+          <div class="conn-toolbar">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" id="subtab-fuentes" onclick="switchConnSubtab('fuentes')">Fuentes y conexiones</button>
+              <button type="button" class="subtab-btn" id="subtab-mapeo" onclick="switchConnSubtab('mapeo')">Mapeo de campos y estados</button>
+            </div>
+            <div class="search-wrap" id="conn-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="search-conexiones" class="search-input" type="text" placeholder="Buscar conexión..." oninput="renderTablaFuentes()" />
+            </div>
+          </div>
+
+          <!-- SUBTAB 1: TABLA DE CONEXIONES -->
+          <div id="conn-panel-fuentes">
+            <div class="conn-table-card">
+              <table class="mf-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Origen</th>
+                    <th>Frecuencia</th>
+                    <th>Última prueba</th>
+                    <th>Activa</th>
+                    <th style="text-align:right; width:1%;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-fuentes"></tbody>
+              </table>
+            </div>
+
+            <div id="status-lote" class="status-box"></div>
+
+            <!-- Vista previa real -->
+            <div id="card-preview" class="card hidden" style="margin-top:1.1rem;">
+              <div class="card-head">
+                <h2 id="preview-titulo">Vista previa real desde el origen</h2>
+                <span id="preview-meta" class="pill pill-ok"></span>
+              </div>
+              <div id="preview-cols" class="field-hint" style="margin-bottom:0.5rem;"></div>
+              <div class="preview-wrap">
+                <table class="mf-table">
+                  <thead id="preview-thead"></thead>
+                  <tbody id="preview-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: MAPEO POR FUENTE -->
+          <div id="conn-panel-mapeo" class="hidden">
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-head">
+                <h3>Equivalencia de columnas (Origen → MedFiles)</h3>
+                <div class="field" style="margin:0; min-width:260px;">
+                  <select id="select-fuente-mapeo" onchange="onCambiarFuenteMapeo()"></select>
+                </div>
+              </div>
+              <div class="preview-wrap">
+                <table class="mf-table">
+                  <thead>
+                    <tr>
+                      <th>Campo en MedFiles</th>
+                      <th>Columna / campo en origen</th>
+                      <th>Requerido</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-mapeo-cols">
+                    <tr><td><code>codigo_cum</code></td><td><div class="field" style="margin:0"><input data-campo="codigo_cum" type="text" value="cod_medicamento_cum" /></div></td><td>Sí</td></tr>
+                    <tr><td><code>cantidad_solicitada</code></td><td><div class="field" style="margin:0"><input data-campo="cantidad_solicitada" type="text" value="cant_sol" /></div></td><td>Sí</td></tr>
+                    <tr><td><code>cantidad_despachada</code></td><td><div class="field" style="margin:0"><input data-campo="cantidad_despachada" type="text" value="cant_desp" /></div></td><td>Sí</td></tr>
+                    <tr><td><code>cantidad_aplicada</code></td><td><div class="field" style="margin:0"><input data-campo="cantidad_aplicada" type="text" value="cant_apl" /></div></td><td>No</td></tr>
+                    <tr><td><code>lote</code></td><td><div class="field" style="margin:0"><input data-campo="lote" type="text" value="num_lote" /></div></td><td>No</td></tr>
+                    <tr><td><code>fecha_vencimiento</code></td><td><div class="field" style="margin:0"><input data-campo="fecha_vencimiento" type="text" value="fec_vence" /></div></td><td>No</td></tr>
+                    <tr><td><code>estado_origen</code></td><td><div class="field" style="margin:0"><input data-campo="estado_origen" type="text" value="estado_aplicacion" /></div></td><td>Sí</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Equivalencia de estados</h3></div>
+              <table class="mf-table">
+                <thead>
+                  <tr><th>Valor en origen</th><th>Estado normalizado</th></tr>
+                </thead>
+                <tbody id="tbody-mapeo-estados">
+                  <tr>
+                    <td><div class="field" style="margin:0"><input class="est-origen" type="text" value="Se Realizó" /></div></td>
+                    <td><div class="field" style="margin:0"><select class="est-norm"><option selected>aplicada</option><option>no_aplicada</option><option>rechazada</option><option>pendiente</option></select></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="field" style="margin:0"><input class="est-origen" type="text" value="No Se Realizó" /></div></td>
+                    <td><div class="field" style="margin:0"><select class="est-norm"><option>aplicada</option><option selected>no_aplicada</option><option>rechazada</option><option>pendiente</option></select></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="field" style="margin:0"><input class="est-origen" type="text" value="Rechazó" /></div></td>
+                    <td><div class="field" style="margin:0"><select class="est-norm"><option>aplicada</option><option>no_aplicada</option><option selected>rechazada</option><option>pendiente</option></select></div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="modal-actions">
+                <button type="button" class="btn btn-teal" onclick="guardarMapeo()">Guardar mapeo de esta fuente</button>
+              </div>
+              <div id="status-mapeo" class="status-box"></div>
+            </div>
+          </div>
+        </section>
