@@ -37,6 +37,10 @@ export function setActiveSidebar(navId) {
 }
 
 export function navigate(view, subtab) {
+  if (view === 'adherencia') {
+    view = 'seguimiento';
+    subtab = subtab || 'adherencia';
+  }
   if (view === 'conexiones' && state.currentRole !== 'admin') {
     view = state.currentRole === 'paciente' ? 'inicio' : (state.currentRole === 'qf' ? 'qf-excepciones' : 'rol-dashboard');
   }
@@ -59,6 +63,10 @@ export function navigate(view, subtab) {
       btn.classList.toggle('active', btn.dataset.bnav === view);
     });
   }
+  const profileBtn = document.getElementById('topbar-profile-btn');
+  if (profileBtn) {
+    profileBtn.classList.toggle('hidden', state.currentRole !== 'paciente');
+  }
 
   const topTitle = document.getElementById('topbar-center-title');
   if (topTitle) {
@@ -75,6 +83,15 @@ export function navigate(view, subtab) {
 
   if (view.startsWith('qf-')) window.renderQF();
   if (view === 'horario') window.renderHorario();
+  if (view === 'perfil' && window.renderPerfil) window.renderPerfil();
+  if (view === 'seguimiento') {
+    if (subtab) {
+      if (window.switchSeguimientoTab) window.switchSeguimientoTab(subtab);
+    } else if (window.collapseSeguimientoDashboard) {
+      window.collapseSeguimientoDashboard(true);
+    }
+    if (window.renderSeguimientoSintomas) window.renderSeguimientoSintomas();
+  }
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

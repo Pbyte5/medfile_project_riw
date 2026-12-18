@@ -52,13 +52,26 @@ async function boot() {
   clinico.renderTratamientos();
   clinico.renderLabs();
   clinico.renderAdherencia();
+  clinico.renderSeguimientoSintomas();
+  clinico.renderPerfil();
   qf.renderQF();
   navigation.renderSidebar();
   navigation.setActiveSidebar('inicio');
   auth.setAuthMode(window.innerWidth <= 768 ? 'login' : 'staff');
 
-  document.addEventListener('click', () => {
+  document.addEventListener('click', (e) => {
     ui.closePopovers();
+    const segView = document.getElementById('view-seguimiento');
+    const adhPanel = document.getElementById('stab-panel-adherencia');
+    if (segView && segView.classList.contains('active') && adhPanel && !adhPanel.classList.contains('hidden')) {
+      if (!e.target || !e.target.isConnected) return;
+      const insideInteractive = e.target.closest(
+        '.adh-ring-stage, #adh-philly-collapse, #adh-treatments-collapse, .seg-tabs-bar, .modal-backdrop'
+      );
+      if (!insideInteractive) {
+        clinico.collapseSeguimientoDashboard();
+      }
+    }
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -68,11 +81,12 @@ async function boot() {
       quickActions.closePlusMenu();
       conexiones.cerrarModal();
       inicio.cerrarModalMed();
-      quickActions.closeQuickMedModal();
       ui.closeModalById('modal-quick-reminder');
       ui.closeModalById('modal-quick-symptom');
       ui.closeModalById('modal-quick-doc');
       ui.closeModalById('modal-doc-viewer');
+      ui.closeModalById('modal-doc-folder');
+      ui.closeModalById('modal-create-folder');
     }
   });
 

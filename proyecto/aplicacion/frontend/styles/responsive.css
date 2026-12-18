@@ -130,8 +130,8 @@
   .sym-med-row { flex-direction: column; align-items: stretch; gap: 0.3rem; }
 
   /* Philly botón y chat inmersivo en móvil */
-  .ai-fab { height: 50px; right: 14px; bottom: 86px; }
-  .ai-fab-orb { width: 44px; height: 44px; }
+  .ai-fab { height: auto; right: 14px; bottom: 86px; }
+  .ai-fab-orb { width: 54px; height: 54px; }
   .ai-panel {
     inset: 0;
     width: 100%;

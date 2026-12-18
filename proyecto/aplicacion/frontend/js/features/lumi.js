@@ -147,7 +147,7 @@ export function getAllAvailableMeds() {
         label,
         frecuencia: m.frecuencia,
         horarios: (m.chips || []).join(' · '),
-        origen: m.estadoNota && m.estadoNota.includes('personal') ? 'Agregado por ti' : 'Tratamiento actual',
+        origen: 'Tratamiento prescrito',
         tomadaHoy: m.tomadaHoy,
         id: m.id,
       });

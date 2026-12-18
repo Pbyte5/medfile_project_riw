@@ -1,5 +1,15 @@
 /* Menú radial "+" y modales de acciones rápidas */
-import { state, HOME_MEDS, DOCS_DATA, QF_FV_REPORTES } from '../core/state.js';
+import {
+  state,
+  HOME_MEDS,
+  RX_DATA,
+  DOCS_DATA,
+  DOC_FOLDERS,
+  QF_FV_REPORTES,
+  BODY_ZONE_CATALOG,
+  PERSONAL_SYMPTOMS,
+  persistPersonalSymptoms,
+} from '../core/state.js';
 export function togglePlusMenu() {
   const menu = document.getElementById('radial-menu');
   const backdrop = document.getElementById('radial-backdrop');
@@ -24,42 +34,37 @@ export function closePlusMenu() {
   }
 }
 
-export function selectPlusAction(kind) {
+export function selectPlusAction(kind, preselectedFolder) {
   closePlusMenu();
-  if (kind === 'med') {
-    openQuickMedModal();
-  } else if (kind === 'appt' || kind === 'reminder') {
+  if (kind === 'appt' || kind === 'reminder') {
     const dateInput = document.getElementById('qa-date');
     if (dateInput && !dateInput.value) dateInput.value = state.calSelectedIso;
     document.getElementById('modal-quick-reminder').classList.add('open');
   } else if (kind === 'symptom') {
     const sel = document.getElementById('qs-med');
+    const rxMedNames = [...new Set([
+      ...RX_DATA.flatMap(rx => rx.meds.map(m => m.name)),
+      ...HOME_MEDS.map(m => `${m.nombre} ${m.conc}`.trim()),
+    ])];
     sel.innerHTML = '<option value="">No, sin relación con medicamento</option>' +
-      HOME_MEDS.map(m => `<option value="${m.nombre} ${m.conc}">Sí, después de tomar ${m.nombre} ${m.conc}</option>`).join('');
+      rxMedNames.map(name => `<option value="${name}">Sí, después de tomar ${name}</option>`).join('');
     resetSymptomFlow();
     document.getElementById('modal-quick-symptom').classList.add('open');
   } else if (kind === 'doc') {
+    const qdType = document.getElementById('qd-type');
+    if (qdType) {
+      const folderNames = DOC_FOLDERS.length ? DOC_FOLDERS.map(f => f.name) : ['Documento'];
+      qdType.innerHTML = folderNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (preselectedFolder && folderNames.includes(preselectedFolder)) {
+        qdType.value = preselectedFolder;
+      }
+    }
     document.getElementById('modal-quick-doc').classList.add('open');
   }
 }
 
-const SYMPTOM_BY_ZONE = {
-  'Cabeza': ['Dolor de cabeza', 'Mareo / vértigo', 'Visión borrosa', 'Congestión facial', 'Dolor de oído'],
-  'Cuello': ['Dolor de garganta', 'Rigidez en el cuello', 'Dificultad para tragar', 'Inflamación en cuello'],
-  'Hombros': ['Dolor articular', 'Rigidez al mover el brazo', 'Punzada en hombro', 'Inflamación visible'],
-  'Pecho': ['Presión en el pecho', 'Palpitaciones', 'Falta de aire / ahogo', 'Tos persistente', 'Ardor en el pecho'],
-  'Espalda alta': ['Dolor muscular dorsal', 'Tensión o contractura', 'Ardor entre omóplatos'],
-  'Brazos': ['Hormigueo o adormecimiento', 'Dolor muscular', 'Debilidad en brazo/mano', 'Erupción o enrojecimiento', 'Hinchazón'],
-  'Abdomen': ['Dolor o cólico abdominal', 'Náuseas', 'Acidez / reflujo', 'Inflamación / gases', 'Diarrea'],
-  'Zona lumbar': ['Dolor lumbar / espalda baja', 'Punzada al agacharse', 'Rigidez al levantarse'],
-  'Cadera': ['Dolor en cadera o pelvis', 'Molestia al caminar', 'Presión pélvica'],
-  'Glúteos / Cadera': ['Dolor en glúteo o ciática', 'Molestia al sentarse o caminar', 'Inflamación / hematoma'],
-  'Piernas': ['Calambres', 'Dolor muscular', 'Hinchazón / retención', 'Hormigueo o pesadez', 'Enrojecimiento visible'],
-  'Pies': ['Hinchazón en tobillos/pies', 'Hormigueo o ardor', 'Dolor al apoyar', 'Lesión o enrojecimiento'],
-  'Piel / General': ['Fiebre o escalofríos', 'Fatiga / debilidad general', 'Sarpullido o brote en piel', 'Picazón (prurito)', 'Sudoración excesiva'],
-};
-
 let symSpeechRec = null;
+let pendingPhotoDataUrl = '';
 
 function stopSymptomVoice() {
   if (symSpeechRec) {
@@ -96,6 +101,7 @@ function setCollapseOpen(id, isOpen) {
 
 function resetSymptomFlow() {
   stopSymptomVoice();
+  pendingPhotoDataUrl = '';
   const desc = document.getElementById('qs-desc');
   const chosen = document.getElementById('qs-selected-symptom');
   const voiceStatus = document.getElementById('qs-voice-status');
@@ -196,9 +202,9 @@ export function selectBodyZone(zone) {
   if (!next || !symWrap) return;
 
   if (panelTitle) panelTitle.textContent = next;
-  const list = SYMPTOM_BY_ZONE[next] || SYMPTOM_BY_ZONE['Piel / General'];
-  symWrap.innerHTML = list.map(s =>
-    `<button type="button" class="sym-qual-chip" data-sym="${s}" onclick="chooseZoneSymptom(this, false)">${s}</button>`
+  const cfg = BODY_ZONE_CATALOG[next] || BODY_ZONE_CATALOG['Piel / General'];
+  symWrap.innerHTML = cfg.symptoms.map(item =>
+    `<button type="button" class="sym-qual-chip" data-sym="${item.label}" onclick="chooseZoneSymptom(this, false)">${item.label}</button>`
   ).join('') +
     `<button type="button" class="sym-qual-chip sym-qual-other" data-sym="__otro__" onclick="chooseZoneSymptom(this, true)">+ Otro (escribir o hablar)</button>`;
 }
@@ -253,7 +259,7 @@ export function toggleSymptomVoice() {
     return;
   }
   const rec = new SR();
-  rec.lang = 'es-CO';
+  rec.lang = state.lang === 'en' ? 'en-US' : 'es-CO';
   rec.interimResults = true;
   rec.maxAlternatives = 1;
   symSpeechRec = rec;
@@ -322,10 +328,16 @@ export function previewSymptomPhoto(input) {
   const box = document.getElementById('qs-photo-preview');
   const file = input.files && input.files[0];
   if (!file) {
+    pendingPhotoDataUrl = '';
     box.classList.add('hidden');
     return;
   }
   const url = URL.createObjectURL(file);
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingPhotoDataUrl = typeof reader.result === 'string' ? reader.result : '';
+  };
+  reader.readAsDataURL(file);
   box.innerHTML = `
     <img src="${url}" alt="Foto del síntoma" />
     <span class="field-hint">${file.name}</span>
@@ -337,6 +349,7 @@ export function previewSymptomPhoto(input) {
 export function clearSymptomPhoto() {
   const input = document.getElementById('qs-photo');
   const box = document.getElementById('qs-photo-preview');
+  pendingPhotoDataUrl = '';
   if (input) input.value = '';
   if (box) {
     box.innerHTML = '';
@@ -372,13 +385,34 @@ export function saveQuickAppt(ev) {
 
 export function saveQuickSymptom(ev) {
   ev.preventDefault();
-  const zone = (document.getElementById('qs-body-part')?.value || '').trim();
+  const zone = (document.getElementById('qs-body-part')?.value || '').trim() || 'Piel / General';
   const chosen = (document.getElementById('qs-selected-symptom')?.value || '').trim();
   const otherTxt = (document.getElementById('qs-desc')?.value || '').trim();
   const symptomTxt = chosen === '__otro__' ? otherTxt : chosen;
   const med = document.getElementById('qs-med').value;
   const photo = document.getElementById('qs-photo').files[0];
   if (!symptomTxt) return;
+
+  const cfg = BODY_ZONE_CATALOG[zone] || BODY_ZONE_CATALOG['Piel / General'];
+  const firstSelected = cfg.symptoms.find(s => s.label === symptomTxt);
+  const icon = firstSelected ? firstSelected.icon : cfg.icon;
+  const now = new Date();
+
+  PERSONAL_SYMPTOMS.unshift({
+    id: `sym-${Date.now()}`,
+    fecha: now.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }),
+    hora: now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+    zona: zone,
+    sintomas: [symptomTxt],
+    detalle: chosen === '__otro__' ? otherTxt : `Autoreporte registrado en ${zone.toLowerCase()}.`,
+    medicamento: med,
+    icon,
+    fotoDataUrl: pendingPhotoDataUrl || '',
+    fotoNombre: photo ? photo.name : '',
+  });
+  persistPersonalSymptoms();
+  if (window.renderSeguimientoSintomas) window.renderSeguimientoSintomas();
+
   QF_FV_REPORTES.unshift({
     titulo: `${zone ? `[${zone}] ` : ''}${symptomTxt}${med ? ` — ${med}` : ''}`,
     meta: `Valentina Rojas · Reportado hoy${photo ? ` · Foto adjunta: ${photo.name}` : ''}`,
@@ -396,13 +430,10 @@ export function saveQuickDoc(ev) {
   const type = document.getElementById('qd-type').value;
   const file = document.getElementById('qd-file').files[0];
   if (!title) return;
-  const tipoMap = {
-    'Resultados Laboratorio': { tipo: 'Laboratorio', tone: 'pill-info' },
-    'Fórmula médica': { tipo: 'Fórmula', tone: 'pill-ok' },
-    'Resumen de atención': { tipo: 'Resumen', tone: 'pill-neutral' },
-    'Imagen diagnóstica': { tipo: 'Imagen', tone: 'pill-warn' },
-  };
-  const meta = tipoMap[type] || { tipo: 'Documento', tone: 'pill-info' };
+  const folder = DOC_FOLDERS.find(f => f.name === type);
+  const meta = folder
+    ? { tipo: folder.name, tone: folder.tone || 'pill-info' }
+    : { tipo: type || 'Documento', tone: 'pill-info' };
   DOCS_DATA.unshift({
     id: `doc-custom-${Date.now()}`,
     title,
@@ -412,52 +443,8 @@ export function saveQuickDoc(ev) {
     doctor: `Carga personal · Hoy`,
   });
   window.renderDocs();
+  if (window.refreshOpenDocFolderModal) window.refreshOpenDocFolderModal();
   window.closeModalById('modal-quick-doc');
   ev.target.reset();
   window.navigate('documentos');
-}
-
-export function openQuickMedModal() {
-  document.getElementById('modal-quick-med').classList.add('open');
-}
-
-export function closeQuickMedModal() {
-  document.getElementById('modal-quick-med').classList.remove('open');
-}
-
-export function saveQuickMed(ev) {
-  ev.preventDefault();
-  const nombre = document.getElementById('qm-name').value.trim();
-  const conc = document.getElementById('qm-dose').value.trim();
-  const hora = document.getElementById('qm-time').value.trim();
-  const note = document.getElementById('qm-note').value;
-  if (!nombre) return;
-  HOME_MEDS.push({
-    id: `custom-${Date.now()}`,
-    nombre,
-    conc,
-    forma: 'capsule',
-    formaLabel: 'Recordatorio personal',
-    frecuencia: `1 toma · ${note}`,
-    hora,
-    chips: [hora, note],
-    estado: 'Personal',
-    estadoNota: 'Recordatorio personal',
-    estadoTone: 'pill-info',
-    botiquinQty: 'Activo',
-    botiquinNote: note,
-    tomadasMes: 0,
-    totalMes: 30,
-    tomadaHoy: false,
-    cum: '—',
-    trazabilidad: [
-      { label: 'Registrado', sub: 'Por paciente', done: true },
-      { label: 'Recordatorio', sub: hora, done: true },
-      { label: 'Aplicado', sub: 'Sin confirmar hoy', done: false },
-    ],
-  });
-  closeQuickMedModal();
-  ev.target.reset();
-  window.renderHomeMeds();
-  window.renderHorario();
 }

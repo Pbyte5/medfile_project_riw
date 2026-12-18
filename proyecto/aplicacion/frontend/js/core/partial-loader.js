@@ -30,8 +30,8 @@ export async function loadAllPartials() {
       'partials/views/paciente/citas.html',
       'partials/views/paciente/tratamientos.html',
       'partials/views/paciente/laboratorios.html',
-      'partials/views/paciente/adherencia.html',
       'partials/views/paciente/seguimiento.html',
+      'partials/views/paciente/perfil.html',
       'partials/views/qf/excepciones.html',
       'partials/views/qf/conciliacion.html',
       'partials/views/qf/fv.html',
@@ -47,11 +47,11 @@ export async function loadAllPartials() {
     mountGroup('mount-modals', [
       'partials/modals/fuente.html',
       'partials/modals/med-detail.html',
-      'partials/modals/quick-med.html',
       'partials/modals/quick-appt.html',
       'partials/modals/quick-symptom.html',
       'partials/modals/quick-doc.html',
       'partials/modals/doc-viewer.html',
+      'partials/modals/doc-folder.html',
     ]),
     mountGroup('mount-assistant', ['partials/assistant/lumi.html']),
   ]);

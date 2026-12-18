@@ -1,0 +1,70 @@
+<div id="modal-doc-folder" class="modal-backdrop" onclick="if(event.target.id==='modal-doc-folder') closeModalById('modal-doc-folder')">
+  <div class="modal-dialog modal-doc" role="dialog" aria-modal="true" aria-labelledby="df-modal-title">
+    <div class="modal-head" style="margin-bottom:0.85rem;">
+      <div class="dbx-modal-head-info">
+        <span id="df-modal-ico" class="dbx-folder-ico">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </span>
+        <div>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <h2 id="df-modal-title">Carpeta</h2>
+            <span id="df-modal-count" class="pill pill-info">0 archivos</span>
+          </div>
+          <p class="modal-sub" id="df-modal-sub">Contenido guardado en esta carpeta</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModalById('modal-doc-folder')">×</button>
+    </div>
+
+    <div id="df-delete-confirm" class="dbx-confirm-banner hidden" role="alert">
+      <div class="dbx-confirm-text">
+        <strong>¿Eliminar carpeta y su contenido?</strong>
+        <span id="df-delete-confirm-sub">Se borrará la carpeta y todos sus archivos.</span>
+      </div>
+      <div class="dbx-confirm-actions">
+        <button type="button" class="btn btn-sm" onclick="cancelDeleteFolder()">Cancelar</button>
+        <button type="button" class="btn btn-sm dbx-btn-danger" onclick="confirmDeleteFolder()">Eliminar todo</button>
+      </div>
+    </div>
+
+    <div id="df-modal-list" class="dbx-file-list dbx-modal-list"></div>
+
+    <div class="modal-footer dbx-modal-footer">
+      <button type="button" class="btn btn-sm dbx-btn-danger-outline" onclick="askDeleteFolder()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <span>Eliminar carpeta</span>
+      </button>
+      <div class="dbx-modal-footer-right">
+        <button type="button" class="btn btn-sm" onclick="uploadIntoActiveFolder()">+ Subir aquí</button>
+        <button type="button" class="btn btn-teal btn-sm" onclick="closeModalById('modal-doc-folder')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-create-folder" class="modal-backdrop" onclick="if(event.target.id==='modal-create-folder') closeModalById('modal-create-folder')">
+  <div class="modal-dialog modal-med" role="dialog" aria-modal="true" aria-labelledby="cf-modal-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="cf-modal-title">Nueva carpeta</h2>
+        <p class="modal-sub">Organiza tus documentos médicos en carpetas personalizadas.</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModalById('modal-create-folder')">×</button>
+    </div>
+    <form onsubmit="createDocFolder(event)">
+      <div class="field">
+        <label for="cf-name">Nombre de la carpeta</label>
+        <input id="cf-name" type="text" placeholder="Ej. Vacunas, Incapacidades, Cardiología" maxlength="32" required />
+      </div>
+      <div class="field">
+        <label>Color de carpeta</label>
+        <div id="cf-color-swatches" class="dbx-swatch-row"></div>
+      </div>
+      <div id="cf-error" class="field-hint hidden" style="color:var(--err-text);"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModalById('modal-create-folder')">Cancelar</button>
+        <button type="submit" class="btn btn-teal">Crear carpeta</button>
+      </div>
+    </form>
+  </div>
+</div>

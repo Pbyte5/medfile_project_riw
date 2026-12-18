@@ -453,6 +453,28 @@
   justify-content: center;
 }
 
+.topbar-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--teal-border);
+  background: var(--teal-soft);
+  color: var(--brand-blue);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.topbar-avatar-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--teal);
+  background: var(--surface-hover);
+}
+
 /* Notifications Popover */
 .notif-wrap { position: relative; }
 
@@ -729,10 +751,26 @@ body.dark .pt-bnav-btn.active { color: #7dd3fc; }
 }
 
 .radial-menu.open .radial-item { opacity: 1; }
-.radial-menu.open .radial-item.r1 { transform: translate(calc(-50% - 122px), calc(-50% - 58px)) scale(1); transition-delay: 0.02s; }
-.radial-menu.open .radial-item.r2 { transform: translate(calc(-50% - 46px), calc(-50% - 128px)) scale(1); transition-delay: 0.05s; }
-.radial-menu.open .radial-item.r3 { transform: translate(calc(-50% + 46px), calc(-50% - 128px)) scale(1); transition-delay: 0.08s; }
-.radial-menu.open .radial-item.r4 { transform: translate(calc(-50% + 122px), calc(-50% - 58px)) scale(1); transition-delay: 0.11s; }
+.radial-menu.open .radial-item.r1 { transform: translate(calc(-50% - 92px), calc(-50% - 76px)) scale(1); transition-delay: 0.02s; }
+.radial-menu.open .radial-item.r2 { transform: translate(-50%, calc(-50% - 134px)) scale(1); transition-delay: 0.06s; }
+.radial-menu.open .radial-item.r3 { transform: translate(calc(-50% + 92px), calc(-50% - 76px)) scale(1); transition-delay: 0.1s; }
+
+/* Health Icons renderer via CSS mask (inherits currentColor) */
+.hi-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-image: var(--hi-url);
+  mask-image: var(--hi-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
 
 .modal-sym {
   max-width: 540px;

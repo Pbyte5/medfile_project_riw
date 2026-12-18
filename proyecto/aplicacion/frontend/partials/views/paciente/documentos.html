@@ -4,8 +4,39 @@
               <h1>Documentos</h1>
             </div>
           </div>
-          <div class="card">
-            <div class="card-head">
+
+          <div class="dbx-shell">
+            <!-- Hero estilo nube con paleta local MedFiles -->
+            <div class="dbx-hero">
+              <div class="dbx-hero-top">
+                <div class="dbx-hero-brand">
+                  <span class="dbx-hero-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  </span>
+                  <div>
+                    <div class="dbx-hero-title">MedFiles <span>Cloud</span></div>
+                    <div class="dbx-hero-sub" id="dbx-hero-sub">Archivo clínico sincronizado · IPS y EPS</div>
+                  </div>
+                </div>
+                <button type="button" class="btn dbx-hero-upload" onclick="selectPlusAction('doc')">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Subir documento</span>
+                </button>
+              </div>
+
+              <div class="dbx-storage-wrap">
+                <div class="dbx-storage-meta">
+                  <span id="dbx-storage-used">4 archivos · 18.4 MB</span>
+                  <span>2 GB disponibles</span>
+                </div>
+                <div class="dbx-storage-track">
+                  <div id="dbx-storage-fill" class="dbx-storage-fill" style="width: 28%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de búsqueda debajo de la tarjeta MedFiles Cloud -->
+            <div class="dbx-search-bar">
               <div class="search-wrap doc-search-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input id="doc-search" class="search-input" type="text" placeholder="Buscar documento..." oninput="renderDocs()" />
@@ -18,11 +49,26 @@
                   <div id="doc-filter-options" class="doc-filter-options"></div>
                 </div>
               </div>
-              <button type="button" class="btn btn-teal btn-sm doc-upload-btn" onclick="selectPlusAction('doc')">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Subir documento</span>
-              </button>
             </div>
-            <div id="docs-list" class="row-list"></div>
+
+            <!-- Carpetas (clic abre modal con su contenido, opción de crear y eliminar) -->
+            <div class="dbx-section">
+              <div class="dbx-sec-head">
+                <h2>Carpetas</h2>
+                <div class="dbx-sec-actions">
+                  <button type="button" id="dbx-clear-folder-btn" class="seg-clear-filter-btn hidden" onclick="clearDocFilters()">Limpiar filtro</button>
+                  <button type="button" class="btn btn-sm" onclick="openCreateFolderModal()">+ Nueva carpeta</button>
+                </div>
+              </div>
+              <div id="docs-folders" class="dbx-folders-grid"></div>
+            </div>
+
+            <!-- Últimos archivos (sin botón de subir inferior) -->
+            <div class="dbx-section">
+              <div class="dbx-files-head">
+                <h2>Últimos archivos</h2>
+              </div>
+              <div id="docs-list" class="dbx-file-list"></div>
+            </div>
           </div>
         </section>

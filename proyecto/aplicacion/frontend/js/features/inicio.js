@@ -39,6 +39,7 @@ export function toggleMedTaken(id) {
   m.trazabilidad[2] = { label: 'Aplicado', sub: m.tomadaHoy ? 'Confirmado hoy' : 'Sin confirmar hoy', done: m.tomadaHoy };
   renderHomeMeds();
   window.renderHorario();
+  if (window.renderAdherencia) window.renderAdherencia();
 }
 
 export function openMedDetail(id) {
