@@ -36,6 +36,25 @@ export function setActiveSidebar(navId) {
   });
 }
 
+const VIEW_PHILLY_MOOD = {
+  inicio: 'relaxed',
+  citas: 'schedule',
+  horario: 'schedule',
+  tratamientos: 'care',
+  laboratorios: 'curious',
+  documentos: 'reading',
+  seguimiento: 'cheer',
+  perfil: 'chill',
+  configuracion: 'chill',
+};
+
+export function setPhillyMood(mood, scopeSelector = '#ai-fab .philly-rig, #ai-hero .philly-rig') {
+  const next = mood || 'relaxed';
+  document.querySelectorAll(scopeSelector).forEach((rig) => {
+    rig.dataset.phillyMood = next;
+  });
+}
+
 export function navigate(view, subtab) {
   if (view === 'adherencia') {
     view = 'seguimiento';
@@ -87,11 +106,23 @@ export function navigate(view, subtab) {
   if (view === 'seguimiento') {
     if (subtab) {
       if (window.switchSeguimientoTab) window.switchSeguimientoTab(subtab);
-    } else if (window.collapseSeguimientoDashboard) {
-      window.collapseSeguimientoDashboard(true);
+    } else {
+      if (window.collapseSeguimientoDashboard) {
+        window.collapseSeguimientoDashboard(true);
+      }
+      if (window.playSeguimientoChartIntro) {
+        window.playSeguimientoChartIntro();
+      }
     }
     if (window.renderSeguimientoSintomas) window.renderSeguimientoSintomas();
   }
+  let mood = VIEW_PHILLY_MOOD[view] || 'relaxed';
+  if (view === 'seguimiento') {
+    mood = subtab === 'sintomas' ? 'empathy' : (subtab === 'historial' ? 'reading' : 'cheer');
+  } else if (view === 'inicio' && document.querySelector('#home-meds-list .pt-med-card.done')) {
+    mood = 'victory';
+  }
+  setPhillyMood(mood);
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

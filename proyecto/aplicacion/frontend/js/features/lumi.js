@@ -25,7 +25,16 @@ export function setVoiceListeningState(active) {
 export function toggleAI() {
   const panel = document.getElementById('ai-panel');
   const isOpen = panel.classList.toggle('open');
-  if (!isOpen && state.aiListening) {
+  if (isOpen) {
+    const rig = document.querySelector('#ai-hero .philly-rig');
+    if (rig) {
+      rig.classList.remove('is-greeting');
+      void rig.getBoundingClientRect();
+      rig.classList.add('is-greeting');
+      clearTimeout(rig._phillyGreetTimer);
+      rig._phillyGreetTimer = setTimeout(() => rig.classList.remove('is-greeting'), 1250);
+    }
+  } else if (state.aiListening) {
     stopVoiceListening();
   }
 }
@@ -189,6 +198,14 @@ export function confirmDoseFromLumi(medId) {
   if (!m.tomadaHoy) window.toggleMedTaken(medId);
   const widget = document.getElementById('ai-quick-widget');
   if (widget) widget.classList.add('hidden');
+  const rig = document.querySelector('#ai-hero .philly-rig');
+  if (rig) {
+    rig.classList.remove('is-celebrating');
+    void rig.getBoundingClientRect();
+    rig.classList.add('is-celebrating');
+    clearTimeout(rig._phillyTimer);
+    rig._phillyTimer = setTimeout(() => rig.classList.remove('is-celebrating'), 1200);
+  }
   appendAIBubble('Lumi', `Listo, registré la toma de ${m.nombre} ${m.conc} en tu historial de Adherencia.`);
 }
 
@@ -252,6 +269,14 @@ export function lumiQuickAction(action) {
 
 export function askAI(text) {
   appendAIBubble('user', text);
+  const rig = document.querySelector('#ai-hero .philly-rig');
+  if (rig) {
+    rig.classList.remove('is-thinking');
+    void rig.getBoundingClientRect();
+    rig.classList.add('is-thinking');
+    clearTimeout(rig._phillyThinkTimer);
+    rig._phillyThinkTimer = setTimeout(() => rig.classList.remove('is-thinking'), 760);
+  }
 
   let reply = 'Puedo explicarte tus medicamentos, ayudarte a agendar citas, registrar síntomas o confirmar tus tomas de hoy.';
   const q = text.toLowerCase();

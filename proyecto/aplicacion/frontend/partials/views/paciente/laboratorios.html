@@ -1,36 +1,34 @@
 <section id="view-laboratorios" class="view-panel">
-          <div class="page-head compact">
-            <div>
-              <h1>Laboratorios</h1>
-              <p class="page-sub">Resultados importados y carga de exámenes externos.</p>
-            </div>
-          </div>
-          <div class="info-banner">
-            <span>ℹ</span>
-            <span>Integración de solo lectura: MedFiles no crea, edita ni cancela registros institucionales.</span>
-          </div>
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="card-head">
-              <div>
-                <h2>Resumen completo de examen</h2>
-                <div class="list-row-sub">Dra. Laura Cárdenas · IPS Central · 16 May 2026</div>
+          <div class="dbx-shell">
+            <!-- Tarjeta principal limpia: nombre de vista, último documento y carga -->
+            <div class="dbx-hero">
+              <div class="dbx-hero-top">
+                <div class="dbx-hero-brand">
+                  <span class="dbx-hero-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+                  </span>
+                  <div>
+                    <h1 class="dbx-hero-title lab-hero-heading">Laboratorios</h1>
+                    <div class="dbx-hero-sub" id="labs-hero-sub">Último documento: —</div>
+                  </div>
+                </div>
+                <input id="lab-file-input" type="file" accept=".pdf,image/*" class="hidden" onchange="onLabFileSelected(this)" />
+                <button type="button" class="btn dbx-hero-upload" onclick="document.getElementById('lab-file-input').click()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Subir documento</span>
+                </button>
               </div>
-              <span class="pill pill-info">Panel clínico</span>
             </div>
-            <div id="labs-summary-container"></div>
-          </div>
-          <div class="two-col">
-            <div class="card">
-              <div class="card-head"><h2>Resultados importados</h2></div>
-              <div id="labs-list" class="row-list"></div>
-            </div>
-            <div class="card">
-              <h2 style="margin:0 0 0.35rem;">Agregar resultado externo</h2>
-              <p class="page-sub" style="margin-bottom:1.1rem;font-size:0.8rem;">Para exámenes hospitalarios o externos. Conservamos el archivo original y su estado.</p>
-              <input id="lab-file-input" type="file" accept=".pdf,image/*" class="hidden" onchange="onLabFileSelected(this)" />
-              <button type="button" class="btn btn-teal" style="width:100%;margin-bottom:0.6rem;" onclick="document.getElementById('lab-file-input').click()">+ PDF, imagen o cámara</button>
-              <button type="button" class="btn" style="width:100%;" onclick="alert('Carga guiada por voz disponible próximamente.')">Cargar resultado por voz</button>
-              <div id="lab-upload-note" class="upload-note hidden"></div>
+
+            <div id="lab-upload-note" class="upload-note hidden" style="margin-top:-0.45rem;"></div>
+
+            <!-- Tarjetas limpias de categorías de laboratorio (sin fechas) -->
+            <div class="dbx-section">
+              <div class="dbx-sec-head">
+                <h2>Categorías</h2>
+                <span class="pill pill-info" id="labs-count-pill"></span>
+              </div>
+              <div id="labs-picker-grid" class="lab-cards-grid"></div>
             </div>
           </div>
         </section>

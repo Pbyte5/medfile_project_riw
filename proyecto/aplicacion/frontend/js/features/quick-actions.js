@@ -41,13 +41,18 @@ export function selectPlusAction(kind, preselectedFolder) {
     if (dateInput && !dateInput.value) dateInput.value = state.calSelectedIso;
     document.getElementById('modal-quick-reminder').classList.add('open');
   } else if (kind === 'symptom') {
-    const sel = document.getElementById('qs-med');
+    const medHost = document.getElementById('qs-med-list');
     const rxMedNames = [...new Set([
       ...RX_DATA.flatMap(rx => rx.meds.map(m => m.name)),
       ...HOME_MEDS.map(m => `${m.nombre} ${m.conc}`.trim()),
     ])];
-    sel.innerHTML = '<option value="">No, sin relación con medicamento</option>' +
-      rxMedNames.map(name => `<option value="${name}">Sí, después de tomar ${name}</option>`).join('');
+    if (medHost) {
+      medHost.innerHTML =
+        `<button type="button" class="sym-med-chip active" data-med="" aria-pressed="true" onclick="toggleSymptomMed(this, true)">Ninguno</button>` +
+        rxMedNames.map(name =>
+          `<button type="button" class="sym-med-chip" data-med="${name}" aria-pressed="false" onclick="toggleSymptomMed(this, false)">${name}</button>`
+        ).join('');
+    }
     resetSymptomFlow();
     document.getElementById('modal-quick-symptom').classList.add('open');
   } else if (kind === 'doc') {
@@ -383,13 +388,38 @@ export function saveQuickAppt(ev) {
   window.navigate('citas');
 }
 
+export function toggleSymptomMed(btn, isNone) {
+  const host = document.getElementById('qs-med-list');
+  if (!host) return;
+  const noneBtn = host.querySelector('.sym-med-chip[data-med=""]');
+  if (isNone) {
+    host.querySelectorAll('.sym-med-chip').forEach(c => {
+      const active = c === noneBtn;
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', String(active));
+    });
+    return;
+  }
+  const willActivate = !btn.classList.contains('active');
+  btn.classList.toggle('active', willActivate);
+  btn.setAttribute('aria-pressed', String(willActivate));
+  const anySelected = host.querySelectorAll('.sym-med-chip.active:not([data-med=""])').length > 0;
+  if (noneBtn) {
+    noneBtn.classList.toggle('active', !anySelected);
+    noneBtn.setAttribute('aria-pressed', String(!anySelected));
+  }
+}
+
 export function saveQuickSymptom(ev) {
   ev.preventDefault();
   const zone = (document.getElementById('qs-body-part')?.value || '').trim() || 'Piel / General';
   const chosen = (document.getElementById('qs-selected-symptom')?.value || '').trim();
   const otherTxt = (document.getElementById('qs-desc')?.value || '').trim();
   const symptomTxt = chosen === '__otro__' ? otherTxt : chosen;
-  const med = document.getElementById('qs-med').value;
+  const selectedMeds = [...document.querySelectorAll('#qs-med-list .sym-med-chip.active:not([data-med=""])')]
+    .map(btn => btn.dataset.med)
+    .filter(Boolean);
+  const med = selectedMeds.join(', ');
   const photo = document.getElementById('qs-photo').files[0];
   if (!symptomTxt) return;
 
@@ -406,6 +436,7 @@ export function saveQuickSymptom(ev) {
     sintomas: [symptomTxt],
     detalle: chosen === '__otro__' ? otherTxt : `Autoreporte registrado en ${zone.toLowerCase()}.`,
     medicamento: med,
+    medicamentos: selectedMeds,
     icon,
     fotoDataUrl: pendingPhotoDataUrl || '',
     fotoNombre: photo ? photo.name : '',

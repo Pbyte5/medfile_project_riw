@@ -33,10 +33,6 @@
               </button>
             </div>
 
-            <button type="button" class="sym-general-pill" data-zone="Piel / General" onclick="selectBodyZone('Piel / General')">
-              Síntoma general / piel
-            </button>
-
             <div class="sym-body-figure">
               <img id="qs-body-img" src="assets/img/body-female-3d.png" alt="Modelo corporal interactivo" class="sym-body-img" />
               <button type="button" class="body-hotspot" data-zone="Cabeza" style="top:8.5%; left:50%;" onclick="selectBodyZone('Cabeza')" aria-label="Cabeza" title="Cabeza"></button>
@@ -46,6 +42,8 @@
               <button type="button" class="body-hotspot" data-zone="Pecho" data-front="Pecho" data-back="Espalda alta" style="top:27%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Pecho / Espalda alta" title="Pecho / Espalda alta"></button>
               <button type="button" class="body-hotspot" data-zone="Brazos" style="top:39%; left:21%;" onclick="selectBodyZone('Brazos')" aria-label="Brazo izquierdo" title="Brazos"></button>
               <button type="button" class="body-hotspot" data-zone="Brazos" style="top:39%; left:79%;" onclick="selectBodyZone('Brazos')" aria-label="Brazo derecho" title="Brazos"></button>
+              <button type="button" class="body-hotspot" data-zone="Manos" style="top:52.5%; left:10%;" onclick="selectBodyZone('Manos')" aria-label="Mano izquierda" title="Manos"></button>
+              <button type="button" class="body-hotspot" data-zone="Manos" style="top:52.5%; left:90%;" onclick="selectBodyZone('Manos')" aria-label="Mano derecha" title="Manos"></button>
               <button type="button" class="body-hotspot" data-zone="Abdomen" data-front="Abdomen" data-back="Zona lumbar" style="top:40%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Abdomen / Zona lumbar" title="Abdomen / Zona lumbar"></button>
               <button type="button" class="body-hotspot" data-zone="Cadera" data-front="Cadera" data-back="Glúteos / Cadera" style="top:50%; left:50%;" onclick="selectBodyZone(this.dataset.zone)" aria-label="Cadera" title="Cadera"></button>
               <button type="button" class="body-hotspot" data-zone="Piernas" style="top:70%; left:40%;" onclick="selectBodyZone('Piernas')" aria-label="Pierna izquierda" title="Piernas"></button>
@@ -53,13 +51,12 @@
               <button type="button" class="body-hotspot" data-zone="Pies" style="top:91%; left:42%;" onclick="selectBodyZone('Pies')" aria-label="Pie izquierdo" title="Pies"></button>
               <button type="button" class="body-hotspot" data-zone="Pies" style="top:91%; left:58%;" onclick="selectBodyZone('Pies')" aria-label="Pie derecho" title="Pies"></button>
             </div>
+          </div>
 
-            <div class="sym-stage-hint" id="qs-stage-hint">
-              <div id="qs-zone-label" class="sym-hint-text">Toca una zona del cuerpo para elegir tu síntoma</div>
-              <div class="sym-hint-meta">
-                <span class="sym-hint-pill" id="qs-zone-badge">Sin zona</span>
-              </div>
-            </div>
+          <div class="sym-stage-footer">
+            <button type="button" class="sym-general-pill" data-zone="Piel / General" onclick="selectBodyZone('Piel / General')">
+              Síntoma general / piel
+            </button>
           </div>
 
           <!-- Panel de síntomas asociados a la zona elegida -->
@@ -107,8 +104,9 @@
           </div>
 
           <div class="field">
-            <label for="qs-med">¿Apareció después de tomar algún medicamento?</label>
-            <select id="qs-med"></select>
+            <label>¿Apareció después de tomar algún medicamento?</label>
+            <div id="qs-med-list" class="sym-med-chips" role="group" aria-label="Seleccionar medicamentos asociados"></div>
+            <div class="field-hint">Puedes elegir uno o varios medicamentos.</div>
           </div>
 
           <div class="field">

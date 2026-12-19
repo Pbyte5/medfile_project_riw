@@ -19,64 +19,96 @@
             <div id="adh-dashboard-board" class="adh-hero-board"></div>
           </div>
 
-          <!-- Pestaña 2: Historial de adherencia y actividades -->
-          <div id="stab-panel-historial" class="hidden">
-            <div class="card" style="margin-bottom:1.15rem;">
-              <div class="card-head">
+          <!-- Pestaña 2: Historial de adherencia y actividades (sin hero azul) -->
+          <div id="stab-panel-historial" class="hidden seg-tab-stack">
+            <section class="seg-open-section">
+              <div class="seg-open-head">
                 <div>
-                  <h2 style="margin:0;">Historial de tomas</h2>
-                  <div class="list-row-sub">Registro cronológico de dosis tomadas, omitidas y con incertidumbre.</div>
+                  <h2>Historial de tomas</h2>
+                  <p class="seg-open-sub">Registro cronológico de dosis tomadas, con incertidumbre y omitidas.</p>
                 </div>
                 <div id="adh-history-filters" class="seg-sym-filters"></div>
               </div>
-              <div id="adh-list" class="row-list"></div>
-              <button type="button" class="btn" style="width:100%;margin-top:1rem;" onclick="registrarToma('Tomada')">Confirmar hora de primera dosis</button>
-            </div>
+              <div id="adh-list" class="hist-list"></div>
+              <button type="button" class="hist-cta-btn" onclick="registrarToma('Tomada')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Confirmar hora de primera dosis</span>
+              </button>
+            </section>
 
-            <div class="card">
-              <div class="card-head">
-                <h2>Actividades y progreso</h2>
-                <span class="pill pill-warn">4 pendientes</span>
+            <section class="seg-open-section">
+              <div class="seg-open-head">
+                <div>
+                  <h2>Actividades y progreso</h2>
+                  <p class="seg-open-sub">Próximos pasos de tu plan de seguimiento.</p>
+                </div>
+                <span class="hist-count-pill">4 actividades</span>
               </div>
               <div class="followup-grid">
-                <div class="fu-card">
-                  <div class="fu-top"><span class="pill pill-warn">Pendiente</span><span class="list-row-sub">Hoy</span></div>
+                <article class="fu-card">
+                  <div class="fu-head">
+                    <span class="fu-ico is-neutral" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                    </span>
+                    <span class="fu-date">Hoy</span>
+                  </div>
                   <div class="fu-title">Confirmar primera dosis</div>
                   <div class="fu-sub">Metformina 850 mg · registro inicial</div>
-                </div>
-                <div class="fu-card">
-                  <div class="fu-top"><span class="pill pill-info">Agendada</span><span class="list-row-sub">18 May</span></div>
+                  <span class="fu-status is-neutral">Pendiente</span>
+                </article>
+                <article class="fu-card is-accent">
+                  <div class="fu-head">
+                    <span class="fu-ico is-blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <span class="fu-date">18 May</span>
+                  </div>
                   <div class="fu-title">Consulta de medicina general</div>
                   <div class="fu-sub">Dra. Laura Cárdenas · 10:00 AM</div>
-                </div>
-                <div class="fu-card">
-                  <div class="fu-top"><span class="pill pill-warn">Pendiente</span><span class="list-row-sub">22 May</span></div>
+                  <span class="fu-status is-blue">Agendada</span>
+                </article>
+                <article class="fu-card">
+                  <div class="fu-head">
+                    <span class="fu-ico is-neutral" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+                    </span>
+                    <span class="fu-date">22 May</span>
+                  </div>
                   <div class="fu-title">Control de glucemia</div>
                   <div class="fu-sub">Laboratorio clínico · en ayunas</div>
-                </div>
-                <div class="fu-card">
-                  <div class="fu-top"><span class="pill pill-ok">En curso</span><span class="list-row-sub">20% completado</span></div>
+                  <span class="fu-status is-neutral">Pendiente</span>
+                </article>
+                <article class="fu-card is-accent">
+                  <div class="fu-head">
+                    <span class="fu-ico is-teal" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>
+                    </span>
+                    <span class="fu-date">20%</span>
+                  </div>
                   <div class="fu-title">Metformina · día 18 de 90</div>
                   <div class="fu-sub">Seguimiento trimestral de adherencia</div>
                   <div class="progress-track"><div class="progress-fill" style="width:20%"></div></div>
-                </div>
+                </article>
               </div>
-            </div>
+            </section>
           </div>
 
-          <!-- Pestaña 3: Síntomas -->
-          <div id="stab-panel-sintomas" class="hidden">
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2 style="margin:0;">Historial personal de síntomas</h2>
-                  <div class="list-row-sub">Autoregistros por zona corporal, relación con medicamentos y evidencia fotográfica.</div>
+          <!-- Pestaña 3: Síntomas (sin hero azul ni tarjeta blanca envolvente) -->
+          <div id="stab-panel-sintomas" class="hidden seg-tab-stack">
+            <section class="seg-open-section">
+              <div class="seg-open-head-block">
+                <div class="seg-title-row">
+                  <h2>Historial personal de síntomas</h2>
+                  <button type="button" class="seg-add-btn" onclick="selectPlusAction('symptom')">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Registrar</span>
+                  </button>
                 </div>
-                <button type="button" class="btn btn-teal btn-sm" onclick="selectPlusAction('symptom')">+ Registrar síntoma</button>
+                <p class="seg-open-sub">Autoregistros por zona corporal, relación con medicamentos y evidencia fotográfica.</p>
               </div>
 
               <div class="seg-sym-toolbar">
-                <div class="search-wrap">
+                <div class="search-wrap seg-sym-search-wrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   <input id="seg-sym-search" class="search-input" type="text" placeholder="Buscar síntoma, zona o medicamento..." oninput="renderSeguimientoSintomas()" />
                 </div>
@@ -84,6 +116,6 @@
               </div>
 
               <div id="seg-sym-list" class="seg-sym-list"></div>
-            </div>
+            </section>
           </div>
         </section>

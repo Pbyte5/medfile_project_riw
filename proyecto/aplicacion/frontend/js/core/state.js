@@ -502,31 +502,253 @@ export const LAB_PANELS = [
     name: 'TSH con Reflejo',
     open: false,
     items: [
-      { name: 'TSH', range: 'Rango normal: 0.40 – 4.50 mUI/L', min: 0.4, max: 4.5, val: 2.14, pct: 48, warn: false },
+      { name: 'TSH', range: 'Valor de referencia: 0.40 – 4.50 mUI/L', min: 0.4, max: 4.5, val: 2.14, pct: 48, warn: false },
     ],
   },
   {
     name: 'Perfil Lipídico',
     open: false,
     items: [
-      { name: 'Colesterol total', range: 'Rango normal: 120 – 200 mg/dL', min: 120, max: 200, val: 178, pct: 72, warn: false },
-      { name: 'LDL', range: 'Rango normal: 50 – 130 mg/dL', min: 50, max: 130, val: 104, pct: 68, warn: false },
-      { name: 'HDL', range: 'Rango normal: 40 – 80 mg/dL', min: 40, max: 80, val: 54, pct: 35, warn: false },
+      { name: 'Colesterol total', range: 'Valor de referencia: 120 – 200 mg/dL', min: 120, max: 200, val: 178, pct: 72, warn: false },
+      { name: 'LDL', range: 'Valor de referencia: 50 – 130 mg/dL', min: 50, max: 130, val: 104, pct: 68, warn: false },
+      { name: 'HDL', range: 'Valor de referencia: 40 – 80 mg/dL', min: 40, max: 80, val: 54, pct: 35, warn: false },
     ],
   },
   {
     name: 'Panel Metabólico Completo',
     open: true,
     items: [
-      { name: 'Sodio', range: 'Rango normal: 136 – 145 mmol/L', min: 136, max: 145, val: 140, pct: 45, warn: false },
-      { name: 'Potasio', range: 'Rango normal: 3.4 – 5.1 mmol/L', min: 3.4, max: 5.1, val: 5.1, pct: 92, warn: true },
-      { name: 'Cloruro', range: 'Rango normal: 98 – 107 mmol/L', min: 98, max: 107, val: 102, pct: 46, warn: false },
-      { name: 'Dióxido de carbono', range: 'Rango normal: 22 – 31 mmol/L', min: 22, max: 31, val: 26, pct: 44, warn: false },
-      { name: 'BUN', range: 'Rango normal: 6 – 23 mg/dL', min: 6, max: 23, val: 18, pct: 70, warn: false },
-      { name: 'Creatinina', range: 'Rango normal: 0.50 – 1.20 mg/dL', min: 0.5, max: 1.2, val: 1.4, pct: 94, warn: true },
-      { name: 'Albúmina', range: 'Rango normal: 3.5 – 5.2 g/dL', min: 3.5, max: 5.2, val: 4.5, pct: 59, warn: false },
-      { name: 'Proteína total', range: 'Rango normal: 6.4 – 8.3 g/dL', min: 6.4, max: 8.3, val: 8.2, pct: 90, warn: true },
-      { name: 'Calcio', range: 'Rango normal: 8.6 – 10.2 mg/dL', min: 8.6, max: 10.2, val: 9.7, pct: 69, warn: false },
+      { name: 'Sodio', range: 'Valor de referencia: 136 – 145 mmol/L', min: 136, max: 145, val: 140, pct: 45, warn: false },
+      { name: 'Potasio', range: 'Valor de referencia: 3.4 – 5.1 mmol/L', min: 3.4, max: 5.1, val: 5.1, pct: 92, warn: true },
+      { name: 'Cloruro', range: 'Valor de referencia: 98 – 107 mmol/L', min: 98, max: 107, val: 102, pct: 46, warn: false },
+      { name: 'Dióxido de carbono', range: 'Valor de referencia: 22 – 31 mmol/L', min: 22, max: 31, val: 26, pct: 44, warn: false },
+      { name: 'BUN', range: 'Valor de referencia: 6 – 23 mg/dL', min: 6, max: 23, val: 18, pct: 70, warn: false },
+      { name: 'Creatinina', range: 'Valor de referencia: 0.50 – 1.20 mg/dL', min: 0.5, max: 1.2, val: 1.4, pct: 94, warn: true },
+      { name: 'Albúmina', range: 'Valor de referencia: 3.5 – 5.2 g/dL', min: 3.5, max: 5.2, val: 4.5, pct: 59, warn: false },
+      { name: 'Proteína total', range: 'Valor de referencia: 6.4 – 8.3 g/dL', min: 6.4, max: 8.3, val: 8.2, pct: 90, warn: true },
+      { name: 'Calcio', range: 'Valor de referencia: 8.6 – 10.2 mg/dL', min: 8.6, max: 10.2, val: 9.7, pct: 69, warn: false },
+    ],
+  },
+];
+
+export const LAB_CATALOG = [
+  {
+    id: 'metabolico',
+    title: 'Panel Metabólico',
+    subtitle: 'Electrolitos, función renal y proteínas',
+    tone: 'blue',
+    image: 'assets/img/lab-metabolico.jpg',
+    icon: 'assets/icons/svg/outline-24px/diagnostics/biopsy.svg',
+    results: [
+      {
+        iso: '2026-05-16',
+        dateLabel: '16 May 2026',
+        doctor: 'Dra. Laura Cárdenas',
+        ips: 'IPS Central',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Panel Metabólico Completo',
+            open: true,
+            items: [
+              { name: 'Sodio', range: 'Valor de referencia: 136 – 145 mmol/L', min: 136, max: 145, val: 140, pct: 45, warn: false },
+              { name: 'Potasio', range: 'Valor de referencia: 3.4 – 5.1 mmol/L', min: 3.4, max: 5.1, val: 5.1, pct: 92, warn: true },
+              { name: 'Cloruro', range: 'Valor de referencia: 98 – 107 mmol/L', min: 98, max: 107, val: 102, pct: 46, warn: false },
+              { name: 'Dióxido de carbono', range: 'Valor de referencia: 22 – 31 mmol/L', min: 22, max: 31, val: 26, pct: 44, warn: false },
+              { name: 'BUN', range: 'Valor de referencia: 6 – 23 mg/dL', min: 6, max: 23, val: 18, pct: 70, warn: false },
+              { name: 'Creatinina', range: 'Valor de referencia: 0.50 – 1.20 mg/dL', min: 0.5, max: 1.2, val: 1.4, pct: 94, warn: true },
+              { name: 'Albúmina', range: 'Valor de referencia: 3.5 – 5.2 g/dL', min: 3.5, max: 5.2, val: 4.5, pct: 59, warn: false },
+              { name: 'Proteína total', range: 'Valor de referencia: 6.4 – 8.3 g/dL', min: 6.4, max: 8.3, val: 8.2, pct: 90, warn: true },
+              { name: 'Calcio', range: 'Valor de referencia: 8.6 – 10.2 mg/dL', min: 8.6, max: 10.2, val: 9.7, pct: 69, warn: false },
+            ],
+          },
+        ],
+      },
+      {
+        iso: '2026-03-04',
+        dateLabel: '04 Mar 2026',
+        doctor: 'Dra. Laura Cárdenas',
+        ips: 'IPS Central',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Panel Metabólico Completo',
+            open: true,
+            items: [
+              { name: 'Sodio', range: 'Valor de referencia: 136 – 145 mmol/L', min: 136, max: 145, val: 139, pct: 39, warn: false },
+              { name: 'Potasio', range: 'Valor de referencia: 3.4 – 5.1 mmol/L', min: 3.4, max: 5.1, val: 4.4, pct: 58, warn: false },
+              { name: 'Cloruro', range: 'Valor de referencia: 98 – 107 mmol/L', min: 98, max: 107, val: 101, pct: 37, warn: false },
+              { name: 'Dióxido de carbono', range: 'Valor de referencia: 22 – 31 mmol/L', min: 22, max: 31, val: 25, pct: 38, warn: false },
+              { name: 'BUN', range: 'Valor de referencia: 6 – 23 mg/dL', min: 6, max: 23, val: 16, pct: 58, warn: false },
+              { name: 'Creatinina', range: 'Valor de referencia: 0.50 – 1.20 mg/dL', min: 0.5, max: 1.2, val: 1.26, pct: 91, warn: true },
+              { name: 'Albúmina', range: 'Valor de referencia: 3.5 – 5.2 g/dL', min: 3.5, max: 5.2, val: 4.3, pct: 48, warn: false },
+              { name: 'Proteína total', range: 'Valor de referencia: 6.4 – 8.3 g/dL', min: 6.4, max: 8.3, val: 7.4, pct: 52, warn: false },
+              { name: 'Calcio', range: 'Valor de referencia: 8.6 – 10.2 mg/dL', min: 8.6, max: 10.2, val: 9.4, pct: 50, warn: false },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hemograma',
+    title: 'Hemograma completo',
+    subtitle: 'Serie roja, leucocitos y plaquetas',
+    tone: 'teal',
+    image: 'assets/img/lab-hemograma.jpg',
+    icon: 'assets/icons/svg/outline-24px/blood/blood-bag.svg',
+    results: [
+      {
+        iso: '2026-05-16',
+        dateLabel: '16 May 2026',
+        doctor: 'Dra. Laura Cárdenas',
+        ips: 'IPS Central',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Cuadro Hemático',
+            open: true,
+            items: [
+              { name: 'Hemoglobina', range: 'Valor de referencia: 12.0 – 15.5 g/dL', min: 12.0, max: 15.5, val: 13.6, pct: 47, warn: false },
+              { name: 'Hematocrito', range: 'Valor de referencia: 36 – 46 %', min: 36, max: 46, val: 40.8, pct: 49, warn: false },
+              { name: 'Leucocitos', range: 'Valor de referencia: 4.5 – 11.0 mil/µL', min: 4.5, max: 11.0, val: 6.8, pct: 39, warn: false },
+              { name: 'Plaquetas', range: 'Valor de referencia: 150 – 450 mil/µL', min: 150, max: 450, val: 268, pct: 42, warn: false },
+              { name: 'VCM', range: 'Valor de referencia: 80 – 100 fL', min: 80, max: 100, val: 89, pct: 46, warn: false },
+              { name: 'Eritrocitos', range: 'Valor de referencia: 4.0 – 5.2 M/µL', min: 4.0, max: 5.2, val: 4.55, pct: 47, warn: false },
+            ],
+          },
+        ],
+      },
+      {
+        iso: '2026-02-10',
+        dateLabel: '10 Feb 2026',
+        doctor: 'Dr. Camilo Vélez',
+        ips: 'IPS Norte',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Cuadro Hemático',
+            open: true,
+            items: [
+              { name: 'Hemoglobina', range: 'Valor de referencia: 12.0 – 15.5 g/dL', min: 12.0, max: 15.5, val: 11.7, pct: 8, warn: true },
+              { name: 'Hematocrito', range: 'Valor de referencia: 36 – 46 %', min: 36, max: 46, val: 36.4, pct: 18, warn: false },
+              { name: 'Leucocitos', range: 'Valor de referencia: 4.5 – 11.0 mil/µL', min: 4.5, max: 11.0, val: 7.4, pct: 46, warn: false },
+              { name: 'Plaquetas', range: 'Valor de referencia: 150 – 450 mil/µL', min: 150, max: 450, val: 245, pct: 36, warn: false },
+              { name: 'VCM', range: 'Valor de referencia: 80 – 100 fL', min: 80, max: 100, val: 85, pct: 31, warn: false },
+              { name: 'Eritrocitos', range: 'Valor de referencia: 4.0 – 5.2 M/µL', min: 4.0, max: 5.2, val: 4.2, pct: 25, warn: false },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lipidico',
+    title: 'Perfil Lipídico',
+    subtitle: 'Colesterol, fracciones LDL/HDL y triglicéridos',
+    tone: 'navy',
+    image: 'assets/img/lab-lipidico.jpg',
+    icon: 'assets/icons/svg/outline-24px/symbols/heartbeat.svg',
+    results: [
+      {
+        iso: '2026-05-02',
+        dateLabel: '02 May 2026',
+        doctor: 'Dr. Andrés Mejía',
+        ips: 'Clínica del Norte',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Perfil Lipídico',
+            open: true,
+            items: [
+              { name: 'Colesterol total', range: 'Valor de referencia: 120 – 200 mg/dL', min: 120, max: 200, val: 178, pct: 68, warn: false },
+              { name: 'LDL', range: 'Valor de referencia: 50 – 130 mg/dL', min: 50, max: 130, val: 104, pct: 63, warn: false },
+              { name: 'HDL', range: 'Valor de referencia: 40 – 80 mg/dL', min: 40, max: 80, val: 54, pct: 38, warn: false },
+              { name: 'Triglicéridos', range: 'Valor de referencia: 40 – 150 mg/dL', min: 40, max: 150, val: 128, pct: 72, warn: false },
+            ],
+          },
+        ],
+      },
+      {
+        iso: '2026-01-18',
+        dateLabel: '18 Ene 2026',
+        doctor: 'Dr. Andrés Mejía',
+        ips: 'Clínica del Norte',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Perfil Lipídico',
+            open: true,
+            items: [
+              { name: 'Colesterol total', range: 'Valor de referencia: 120 – 200 mg/dL', min: 120, max: 200, val: 214, pct: 93, warn: true },
+              { name: 'LDL', range: 'Valor de referencia: 50 – 130 mg/dL', min: 50, max: 130, val: 139, pct: 92, warn: true },
+              { name: 'HDL', range: 'Valor de referencia: 40 – 80 mg/dL', min: 40, max: 80, val: 48, pct: 27, warn: false },
+              { name: 'Triglicéridos', range: 'Valor de referencia: 40 – 150 mg/dL', min: 40, max: 150, val: 142, pct: 80, warn: false },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'otros',
+    title: 'Otros laboratorios',
+    subtitle: 'Tiroides, vitaminas y estudios complementarios',
+    tone: 'sky',
+    image: 'assets/img/lab-otros.jpg',
+    icon: 'assets/icons/svg/outline-24px/diagnostics/biopsy.svg',
+    results: [
+      {
+        iso: '2026-05-16',
+        dateLabel: '16 May 2026',
+        doctor: 'Dra. Sofía Pineda',
+        ips: 'IPS Norte',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Función Tiroidea',
+            open: true,
+            items: [
+              { name: 'TSH', range: 'Valor de referencia: 0.40 – 4.50 mUI/L', min: 0.4, max: 4.5, val: 2.14, pct: 45, warn: false },
+              { name: 'T4 libre', range: 'Valor de referencia: 0.80 – 1.80 ng/dL', min: 0.8, max: 1.8, val: 1.24, pct: 46, warn: false },
+            ],
+          },
+          {
+            name: 'Vitaminas y Control Metabólico',
+            open: true,
+            items: [
+              { name: 'Vitamina D (25-OH)', range: 'Valor de referencia: 30 – 100 ng/mL', min: 30, max: 100, val: 38.4, pct: 32, warn: false },
+              { name: 'HbA1c', range: 'Valor de referencia: 4.0 – 5.6 %', min: 4.0, max: 5.6, val: 5.4, pct: 74, warn: false },
+              { name: 'Ferritina', range: 'Valor de referencia: 15 – 150 ng/mL', min: 15, max: 150, val: 62, pct: 44, warn: false },
+            ],
+          },
+        ],
+      },
+      {
+        iso: '2025-11-22',
+        dateLabel: '22 Nov 2025',
+        doctor: 'Dra. Sofía Pineda',
+        ips: 'IPS Norte',
+        badge: 'IPS Importado',
+        panels: [
+          {
+            name: 'Función Tiroidea',
+            open: true,
+            items: [
+              { name: 'TSH', range: 'Valor de referencia: 0.40 – 4.50 mUI/L', min: 0.4, max: 4.5, val: 4.82, pct: 92, warn: true },
+              { name: 'T4 libre', range: 'Valor de referencia: 0.80 – 1.80 ng/dL', min: 0.8, max: 1.8, val: 1.02, pct: 29, warn: false },
+            ],
+          },
+          {
+            name: 'Vitaminas y Control Metabólico',
+            open: true,
+            items: [
+              { name: 'Vitamina D (25-OH)', range: 'Valor de referencia: 30 – 100 ng/mL', min: 30, max: 100, val: 24.5, pct: 8, warn: true },
+              { name: 'Ferritina', range: 'Valor de referencia: 15 – 150 ng/mL', min: 15, max: 150, val: 48, pct: 34, warn: false },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
@@ -585,13 +807,24 @@ export const BODY_ZONE_CATALOG = {
   },
   'Brazos': {
     icon: 'assets/icons/svg/outline/body/arm.svg',
-    desc: 'Extremidades superiores, codos, antebrazos y manos.',
+    desc: 'Extremidades superiores, codos y antebrazos.',
     symptoms: [
       { label: 'Hormigueo o adormecimiento', icon: 'assets/icons/svg/outline/body/nerve.svg' },
       { label: 'Dolor muscular', icon: 'assets/icons/svg/outline/conditions/pain.svg' },
       { label: 'Debilidad en brazo / mano', icon: 'assets/icons/svg/outline/body/arm.svg' },
       { label: 'Erupción o enrojecimiento', icon: 'assets/icons/svg/outline/conditions/allergies.svg' },
       { label: 'Hinchazón', icon: 'assets/icons/svg/outline/body/tissue.svg' },
+    ],
+  },
+  'Manos': {
+    icon: 'assets/icons/svg/outline/body/arm.svg',
+    desc: 'Muñecas, palmas y dedos.',
+    symptoms: [
+      { label: 'Hormigueo o adormecimiento', icon: 'assets/icons/svg/outline/body/nerve.svg' },
+      { label: 'Dolor en dedos o muñeca', icon: 'assets/icons/svg/outline/conditions/pain.svg' },
+      { label: 'Hinchazón o rigidez', icon: 'assets/icons/svg/outline/body/tissue.svg' },
+      { label: 'Temblor o debilidad al agarrar', icon: 'assets/icons/svg/outline/body/arm.svg' },
+      { label: 'Resequedad o erupción', icon: 'assets/icons/svg/outline/conditions/allergies.svg' },
     ],
   },
   'Abdomen': {

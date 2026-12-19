@@ -60,17 +60,26 @@
 .doc-vital-status {
   display: inline-block;
   align-self: flex-start;
-  padding: 0.1rem 0.45rem;
-  border-radius: 6px;
-  background: #e6f4ea;
-  color: #137333;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok-text);
   font-size: 0.72rem;
   font-weight: 600;
 }
 
 body.dark .doc-vital-status {
-  background: rgba(34, 197, 94, 0.18);
-  color: #86efac;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.lab-summary-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
 }
 
 .doc-spark {
@@ -121,21 +130,31 @@ body.dark .doc-vital-status {
 }
 
 .doc-lab-card {
-  padding: 0.7rem 0.8rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  padding: 0.78rem 0.86rem;
+  border-radius: 12px;
+  border: 1px solid var(--med-card-border);
+  background: var(--med-card-bg);
+}
+
+.doc-lab-card.is-out {
+  border-color: var(--border-strong);
+  background: #f5f7fa;
+}
+
+body.dark .doc-lab-card.is-out {
+  border-color: #3a4f66;
+  background: #192433;
 }
 
 .doc-lab-top {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .doc-lab-name {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -143,7 +162,7 @@ body.dark .doc-vital-status {
 .doc-lab-range {
   font-size: 0.73rem;
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .doc-bar-wrap {
@@ -154,9 +173,13 @@ body.dark .doc-vital-status {
 
 .doc-bar-track {
   position: relative;
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--border-strong);
+  background: #ddebf6;
+}
+
+body.dark .doc-bar-track {
+  background: #22364d;
 }
 
 .doc-bar-safe {
@@ -164,20 +187,24 @@ body.dark .doc-vital-status {
   top: 0;
   bottom: 0;
   border-radius: 999px;
-  background: #34a853;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--logo-cyan) 100%);
 }
 
 .doc-bar-safe.warn {
-  background: #d97706;
+  background: #c5d1dd;
+}
+
+body.dark .doc-bar-safe.warn {
+  background: #3d4d5e;
 }
 
 .doc-bar-pin {
   position: absolute;
-  top: -1.48rem;
+  top: -1.56rem;
   transform: translateX(-50%);
-  padding: 0.08rem 0.42rem;
-  border-radius: 5px;
-  background: #1e7e34;
+  padding: 0.08rem 0.46rem;
+  border-radius: 6px;
+  background: var(--brand-blue);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -185,23 +212,46 @@ body.dark .doc-vital-status {
   white-space: nowrap;
 }
 
+body.dark .doc-bar-pin {
+  background: var(--logo-cyan);
+  color: #071A3D;
+}
+
 .doc-bar-pin.warn {
-  background: #c97312;
+  background: #5b6d80;
+  border: none;
+  color: #ffffff;
+}
+
+body.dark .doc-bar-pin.warn {
+  background: #9fb0c2;
+  border: none;
+  color: #0f1b29;
 }
 
 .doc-bar-dot {
   position: absolute;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2.5px solid #1e7e34;
+  background: var(--surface);
+  border: 2.5px solid var(--brand-blue);
   transform: translate(-50%, -50%);
 }
 
+body.dark .doc-bar-dot {
+  border-color: var(--logo-cyan);
+}
+
 .doc-bar-dot.warn {
-  border-color: #c97312;
+  background: #eef2f6;
+  border-color: #5b6d80;
+}
+
+body.dark .doc-bar-dot.warn {
+  background: #142336;
+  border-color: #9fb0c2;
 }
 
 .doc-bar-labels {
@@ -216,6 +266,267 @@ body.dark .doc-vital-status {
 @media (max-width: 768px) {
   .doc-vitals-grid { grid-template-columns: repeat(2, 1fr); }
   .doc-lab-grid { grid-template-columns: 1fr; }
+}
+
+/* Vista Laboratorios — Tarjetas limpias con fechas + Modal scrollable */
+.lab-hero-heading {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.lab-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.lab-media-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid var(--med-card-border);
+  background: var(--med-card-bg);
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lab-media-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal-border);
+  background: var(--med-card-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.lab-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #e8f4fc;
+  overflow: hidden;
+  border-bottom: 1px solid var(--med-card-border);
+}
+
+body.dark .lab-card-media {
+  background: #1a2d44;
+  border-bottom-color: var(--border);
+}
+
+.lab-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.lab-media-card:hover .lab-card-img {
+  transform: scale(1.03);
+}
+
+body.dark .lab-card-img {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+.lab-card-body {
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.lab-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.lab-card-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lab-card-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .lab-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.modal-lab {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86vh, 760px);
+  overflow: hidden;
+}
+
+.modal-lab-head {
+  flex-shrink: 0;
+  margin-bottom: 0.85rem;
+}
+
+.modal-lab-dates {
+  flex-shrink: 0;
+  margin-bottom: 0.85rem;
+}
+
+.modal-lab-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.modal-lab-footer {
+  flex-shrink: 0;
+  margin-top: 0.9rem;
+}
+
+.lab-ico-blue {
+  background: var(--quick-icon-bg);
+  color: var(--brand-blue);
+}
+
+.lab-ico-teal {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.lab-ico-navy {
+  background: var(--neutral-bg);
+  color: var(--brand-navy);
+}
+
+.lab-ico-sky {
+  background: #eaf4fc;
+  color: #0c6ca3;
+}
+
+body.dark .lab-ico-navy {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd8e6;
+}
+
+body.dark .lab-ico-sky {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
+.lab-folder-card.active {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.lab-folder-card.active .dbx-folder-badge {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #ffffff;
+}
+
+body.dark .lab-folder-card.active .dbx-folder-badge {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #071A3D;
+}
+
+.lab-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.lab-detail-head h2 {
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lab-date-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.95rem;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.lab-date-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lab-date-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+.lab-date-pill {
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lab-date-pill:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.lab-date-pill.active {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #ffffff;
+}
+
+body.dark .lab-date-pill.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #071A3D;
+}
+
+.lab-upload-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.lab-upload-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .date-col {

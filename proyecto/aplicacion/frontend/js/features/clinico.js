@@ -9,82 +9,378 @@ import {
   RX_DATA,
   DOCS_DATA,
   LABS_DATA,
+  LAB_CATALOG,
   ADH_HISTORY,
   UNCERTAIN_DOSES,
+  BODY_ZONE_CATALOG,
   PERSONAL_SYMPTOMS,
   persistPersonalSymptoms,
 } from '../core/state.js';
 import { buildLabSummaryHtml } from '../components/lab-summary.js';
+let activeCitasFilter = 'todas';
+
+const CITA_STATUS_META = {
+  Scheduled: { label: 'Programada', key: 'scheduled', pill: 'cita-pill-scheduled', filter: 'programadas' },
+  Attended: { label: 'Asistida', key: 'attended', pill: 'cita-pill-attended', filter: 'asistidas' },
+  Missed: { label: 'No asistida', key: 'muted', pill: 'cita-pill-muted', filter: 'otras' },
+  Cancelled: { label: 'Cancelada', key: 'muted', pill: 'cita-pill-muted', filter: 'otras' },
+};
+
+function parseCitaDate(dateStr) {
+  const parts = String(dateStr || '').trim().split(/\s+/);
+  return { day: parts[0] || '—', month: parts[1] || '' };
+}
+
+function parseCitaSub(subStr) {
+  const parts = String(subStr || '').split('·').map(s => s.trim()).filter(Boolean);
+  return {
+    time: parts[0] || '',
+    doctor: parts[1] || '',
+    place: parts.slice(2).join(' · '),
+  };
+}
+
+export function setCitasFilter(filter) {
+  activeCitasFilter = filter || 'todas';
+  renderCitas();
+}
+
 export function renderCitas() {
-  document.getElementById('citas-list').innerHTML = CITAS_DATA.map((c, idx) => `
-    <div class="list-row">
-      <div class="date-col">${c.date}</div>
-      <div class="list-row-body">
-        <div class="list-row-title">
-          ${c.title}
-          ${c.personal
-            ? '<span class="pill pill-neutral">Elaboración propia</span>'
-            : '<span class="pill pill-ok">IPS Importado</span>'}
+  const listEl = document.getElementById('citas-list');
+  if (!listEl) return;
+
+  const counts = { todas: CITAS_DATA.length, programadas: 0, asistidas: 0, otras: 0 };
+  CITAS_DATA.forEach(c => {
+    const meta = CITA_STATUS_META[c.status] || CITA_STATUS_META.Scheduled;
+    counts[meta.filter] = (counts[meta.filter] || 0) + 1;
+  });
+
+  const heroSub = document.getElementById('citas-hero-sub');
+  if (heroSub) {
+    const parts = [];
+    if (counts.programadas) parts.push(`${counts.programadas} ${counts.programadas === 1 ? 'programada' : 'programadas'}`);
+    if (counts.asistidas) parts.push(`${counts.asistidas} ${counts.asistidas === 1 ? 'asistida' : 'asistidas'}`);
+    if (counts.otras) parts.push(`${counts.otras} en historial`);
+    heroSub.textContent = parts.length ? parts.join(' · ') : 'Sin citas registradas';
+  }
+
+  const spotlightEl = document.getElementById('citas-spotlight');
+  if (spotlightEl) {
+    const nextCita = CITAS_DATA.find(c => c.status === 'Scheduled') || CITAS_DATA[0];
+    if (nextCita) {
+      const { time, doctor, place } = parseCitaSub(nextCita.sub);
+      const { day, month } = parseCitaDate(nextCita.date);
+      spotlightEl.innerHTML = `
+        <div class="cita-spotlight">
+          <div class="cita-spotlight-date">
+            <strong>${day}</strong>
+            <span>${month}</span>
+          </div>
+          <div class="cita-spotlight-body">
+            <div class="cita-spotlight-title">Próxima: ${nextCita.title}</div>
+            <div class="cita-spotlight-meta">${[doctor, place].filter(Boolean).join(' · ') || nextCita.sub}</div>
+          </div>
+          <div class="cita-spotlight-time">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span>${time || 'Por confirmar'}</span>
+          </div>
+        </div>`;
+    } else {
+      spotlightEl.innerHTML = '';
+    }
+  }
+
+  const filtersEl = document.getElementById('citas-filters');
+  if (filtersEl) {
+    const defs = [
+      ['todas', 'Todas', counts.todas],
+      ['programadas', 'Programadas', counts.programadas],
+      ['asistidas', 'Asistidas', counts.asistidas],
+      ['otras', 'Otras', counts.otras],
+    ];
+    filtersEl.innerHTML = defs.map(([key, label, n]) => `
+      <button type="button" class="clin-filter-pill ${activeCitasFilter === key ? 'active' : ''}" role="tab" aria-selected="${activeCitasFilter === key ? 'true' : 'false'}" onclick="setCitasFilter('${key}')">
+        <span>${label}</span>
+        <span class="clin-filter-count">${n}</span>
+      </button>`).join('');
+  }
+
+  const items = CITAS_DATA.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+    if (activeCitasFilter === 'todas') return true;
+    const meta = CITA_STATUS_META[c.status] || CITA_STATUS_META.Scheduled;
+    return meta.filter === activeCitasFilter;
+  });
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="clin-empty">No hay citas en este filtro.</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map(({ c, idx }) => {
+    const meta = CITA_STATUS_META[c.status] || { label: c.status, key: 'scheduled', pill: 'cita-pill-scheduled' };
+    const { day, month } = parseCitaDate(c.date);
+    const { time, doctor, place } = parseCitaSub(c.sub);
+    const metaChips = [
+      time ? `<span class="cita-meta-item"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>${time}</span>` : '',
+      doctor ? `<span class="cita-meta-item"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${doctor}</span>` : '',
+      place ? `<span class="cita-meta-item"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${place}</span>` : '',
+    ].filter(Boolean).join('');
+
+    return `
+      <article class="cita-card is-${meta.key}">
+        <div class="cita-date-tile is-${meta.key}" aria-label="${day} ${month}">
+          <span class="cita-date-day">${day}</span>
+          <span class="cita-date-month">${month}</span>
         </div>
-        <div class="list-row-sub">${c.sub}</div>
-      </div>
-      <span class="pill ${c.tone}">${c.status}</span>
-      ${c.personal ? `<button type="button" class="icon-btn" title="Eliminar cita" onclick="deletePersonalAppt(${idx})">×</button>` : ''}
-    </div>
-  `).join('');
+        <div class="cita-card-body">
+          <div class="cita-card-head">
+            <h2 class="cita-card-title">${c.title}</h2>
+            <span class="cita-source-pill ${c.personal ? 'is-personal' : ''}">${c.personal ? 'Personal' : 'IPS Importado'}</span>
+          </div>
+          <div class="cita-meta-row">${metaChips || `<span class="cita-meta-item">${c.sub}</span>`}</div>
+        </div>
+        <div class="cita-card-side">
+          <span class="cita-status-pill ${meta.pill}">${meta.label}</span>
+          ${c.personal ? `<button type="button" class="cita-del-btn" title="Eliminar cita" aria-label="Eliminar cita" onclick="deletePersonalAppt(${idx})"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}
+        </div>
+      </article>`;
+  }).join('');
+}
+
+const RX_STATUS_ES = {
+  Active: { label: 'Activa', cls: 'is-active' },
+  Reported: { label: 'Reportada', cls: 'is-reported' },
+};
+
+const RX_DISP_ES = {
+  Completed: { label: 'Dispensado', cls: 'is-done' },
+  Pending: { label: 'Pendiente', cls: 'is-pending' },
+};
+
+function translateRxValue(val) {
+  return String(val || '')
+    .replace(/Every\s+(\d+)\s+hours?/i, 'Cada $1 horas')
+    .replace(/(\d+)\s+days?/i, '$1 días')
+    .replace(/PRESCRIPTION\s+/i, '');
+}
+
+function getMedForm(med) {
+  const fromHome = HOME_MEDS.find(h => h.id === med.medId);
+  if (fromHome?.forma) return fromHome.forma;
+  const n = String(med.name || '').toLowerCase();
+  if (n.includes('vitamina') || n.includes('gotas')) return 'drops';
+  if (n.includes('metformina')) return 'capsule';
+  return 'tablet';
 }
 
 export function renderTratamientos() {
-  document.getElementById('rx-container').innerHTML = RX_DATA.map(rx => `
-    <div class="rx-card">
-      <div class="rx-head">
-        <div>
-          <div class="rx-code">${rx.code}</div>
-          <div class="rx-doc">${rx.doc}</div>
-          <div class="rx-sub">${rx.sub}</div>
+  const container = document.getElementById('rx-container');
+  if (!container) return;
+
+  const allMeds = RX_DATA.flatMap(rx => rx.meds || []);
+  const dispensed = allMeds.filter(m => m.disp === 'Completed').length;
+  const pending = allMeds.length - dispensed;
+
+  const heroSub = document.getElementById('rx-hero-sub');
+  if (heroSub) {
+    heroSub.textContent = `${RX_DATA.length} prescripciones · ${allMeds.length} medicamentos importados de EPS/IPS`;
+  }
+  const heroPill = document.getElementById('rx-hero-pill');
+  if (heroPill) {
+    heroPill.textContent = pending
+      ? `${dispensed} dispensados · ${pending} pendiente`
+      : `${dispensed} dispensados`;
+  }
+
+  container.innerHTML = RX_DATA.map(rx => {
+    const st = RX_STATUS_ES[rx.status] || { label: rx.status, cls: 'is-reported' };
+    const codeClean = translateRxValue(rx.code);
+    const subParts = String(rx.sub || '').split('·').map(s => s.trim()).filter(Boolean);
+
+    return `
+      <article class="rx-card">
+        <div class="rx-head">
+          <div class="rx-head-left">
+            <span class="rx-doc-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </span>
+            <div>
+              <div class="rx-head-top">
+                <h2 class="rx-doc">${rx.doc}</h2>
+                <span class="rx-code-chip">${codeClean}</span>
+              </div>
+              <div class="rx-sub">${subParts.join(' · ')}</div>
+            </div>
+          </div>
+          <div class="rx-head-pills">
+            <span class="cita-source-pill">IPS Importado</span>
+            <span class="rx-status-pill ${st.cls}">${st.label}</span>
+          </div>
         </div>
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <span class="pill pill-ok">IPS Importado</span>
-          <span class="pill ${rx.tone}">${rx.status}</span>
+        <div class="rx-meds-body">
+          ${rx.meds.map(m => {
+            const form = getMedForm(m);
+            const disp = RX_DISP_ES[m.disp] || { label: m.disp, cls: 'is-pending' };
+            const hasProg = Number.isFinite(m.tomadasMes) && Number.isFinite(m.totalMes) && m.totalMes > 0;
+            const progPct = hasProg ? Math.round((m.tomadasMes / m.totalMes) * 100) : 0;
+            const interactive = Boolean(m.medId);
+            const clickAttr = interactive
+              ? `role="button" tabindex="0" onclick="abrirModalMed('${m.medId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModalMed('${m.medId}');}"`
+              : '';
+
+            return `
+              <div class="rx-med-row ${interactive ? 'is-interactive' : ''}" ${clickAttr}>
+                <div class="rx-med-main">
+                  <span class="rx-med-ico is-${form}" aria-hidden="true">${MED_FORM_SVG[form] || MED_FORM_SVG.tablet}</span>
+                  <div class="rx-med-name-wrap">
+                    <div class="rx-med-name">${m.name}</div>
+                    ${hasProg ? `
+                      <div class="rx-med-prog">
+                        <div class="rx-med-prog-track"><span style="width:${progPct}%"></span></div>
+                        <small>${m.tomadasMes} de ${m.totalMes} tomas este mes</small>
+                      </div>` : `<div class="rx-med-hint">${interactive ? 'Ver pauta e indicaciones' : 'Prescripción registrada'}</div>`}
+                  </div>
+                </div>
+                <div class="rx-meta-cell">
+                  <div class="rx-lbl">Frecuencia</div>
+                  <div class="rx-val">${translateRxValue(m.freq)}</div>
+                </div>
+                <div class="rx-meta-cell">
+                  <div class="rx-lbl">Duración</div>
+                  <div class="rx-val">${translateRxValue(m.dur)}</div>
+                </div>
+                <div class="rx-disp-cell">
+                  <div class="rx-lbl">Dispensación</div>
+                  <span class="rx-disp-pill ${disp.cls}">${disp.label}</span>
+                </div>
+                ${interactive ? `<span class="rx-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>` : '<span class="rx-chevron-spacer"></span>'}
+              </div>`;
+          }).join('')}
         </div>
-      </div>
-      ${rx.meds.map(m => `
-        <div class="rx-med-row">
-          <div><div class="rx-val">${m.name}</div></div>
-          <div><div class="rx-lbl">Frequency</div><div class="rx-val">${m.freq}</div></div>
-          <div><div class="rx-lbl">Duration</div><div class="rx-val">${m.dur}</div></div>
-          <div><div class="rx-lbl">Dispensing</div><div class="rx-val" style="color:var(--teal)">${m.disp}</div></div>
-        </div>
-      `).join('')}
-    </div>
-  `).join('');
+      </article>`;
+  }).join('');
+}
+
+let activeLabId = LAB_CATALOG[0]?.id || '';
+let activeLabDateIso = LAB_CATALOG[0]?.results?.[0]?.iso || '';
+let lastManualLabUpload = null;
+
+function getLatestImportedLab() {
+  let latest = null;
+  LAB_CATALOG.forEach(lab => {
+    (lab.results || []).forEach(r => {
+      if (!latest || r.iso > latest.iso) {
+        latest = { iso: r.iso, dateLabel: r.dateLabel, source: 'Importado IPS' };
+      }
+    });
+  });
+  return latest;
+}
+
+function updateLabsHeroDate() {
+  const heroSub = document.getElementById('labs-hero-sub');
+  if (!heroSub) return;
+  if (lastManualLabUpload) {
+    heroSub.textContent = `Último documento: ${lastManualLabUpload.dateLabel} · Subido manualmente`;
+    return;
+  }
+  const latest = getLatestImportedLab();
+  heroSub.textContent = latest
+    ? `Último documento: ${latest.dateLabel} · ${latest.source}`
+    : 'Sin documentos registrados';
+}
+
+function renderLabModalContent() {
+  const lab = LAB_CATALOG.find(item => item.id === activeLabId) || LAB_CATALOG[0];
+  if (!lab) return;
+  const result = lab.results.find(r => r.iso === activeLabDateIso) || lab.results[0];
+  if (!result) return;
+  activeLabId = lab.id;
+  activeLabDateIso = result.iso;
+
+  const titleEl = document.getElementById('lab-modal-title');
+  if (titleEl) titleEl.textContent = lab.title;
+  const badgeEl = document.getElementById('lab-modal-badge');
+  if (badgeEl) badgeEl.textContent = result.badge || 'IPS Importado';
+  const subEl = document.getElementById('lab-modal-sub');
+  if (subEl) subEl.textContent = `${result.doctor} · ${result.ips}`;
+
+  const datePillsEl = document.getElementById('lab-modal-date-pills');
+  if (datePillsEl) {
+    datePillsEl.innerHTML = lab.results.map(r => {
+      const isAct = r.iso === result.iso;
+      return `<button type="button" class="lab-date-pill ${isAct ? 'active' : ''}" role="tab" aria-selected="${isAct ? 'true' : 'false'}" onclick="selectLabDate('${r.iso}')">${r.dateLabel}</button>`;
+    }).join('');
+  }
+
+  const bodyEl = document.getElementById('lab-modal-body');
+  if (bodyEl) {
+    bodyEl.innerHTML = buildLabSummaryHtml('lab-modal-panels', {
+      panels: result.panels,
+      hideVitals: true,
+    });
+    bodyEl.scrollTop = 0;
+  }
+}
+
+export function openLabModal(labId, iso) {
+  const lab = LAB_CATALOG.find(item => item.id === labId);
+  if (!lab) return;
+  activeLabId = lab.id;
+  activeLabDateIso = (iso && lab.results?.some(r => r.iso === iso))
+    ? iso
+    : (lab.results?.[0]?.iso || '');
+  renderLabModalContent();
+  document.getElementById('modal-lab-viewer')?.classList.add('open');
+}
+
+export function selectLabCatalog(labId) {
+  openLabModal(labId);
+}
+
+export function selectLabDate(iso) {
+  const lab = LAB_CATALOG.find(item => item.id === activeLabId);
+  if (!lab || !lab.results?.some(r => r.iso === iso)) return;
+  activeLabDateIso = iso;
+  renderLabModalContent();
 }
 
 export function renderLabs() {
-  const summaryEl = document.getElementById('labs-summary-container');
-  if (summaryEl) {
-    summaryEl.innerHTML = buildLabSummaryHtml('labs-main-panels');
+  updateLabsHeroDate();
+
+  const countPill = document.getElementById('labs-count-pill');
+  if (countPill) countPill.textContent = `${LAB_CATALOG.length} categorías`;
+
+  const pickerEl = document.getElementById('labs-picker-grid');
+  if (pickerEl) {
+    pickerEl.innerHTML = LAB_CATALOG.map(item => `
+      <button type="button" class="lab-media-card" onclick="openLabModal('${item.id}')">
+        <div class="lab-card-media">
+          <img class="lab-card-img" src="${item.image}" alt="${item.title}" loading="lazy" />
+        </div>
+        <div class="lab-card-body">
+          <div class="lab-card-head">
+            <span class="lab-card-title">${item.title}</span>
+            <span class="dbx-folder-badge">${item.results?.length || 0}</span>
+          </div>
+          <div class="lab-card-sub">${item.subtitle}</div>
+        </div>
+      </button>`).join('');
   }
-  document.getElementById('labs-list').innerHTML = LABS_DATA.map(l => `
-    <div class="list-row doc-row" role="button" tabindex="0" onclick="openDocViewer(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDocViewer(0);}">
-      <span class="qc-icon teal" style="width:36px;height:36px">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
-      </span>
-      <div class="list-row-body">
-        <div class="list-row-title">${l.title}</div>
-        <div class="list-row-sub">${l.sub}</div>
-      </div>
-      <span class="pill pill-info doc-type-pill">Laboratorio</span>
-    </div>
-  `).join('');
 }
 
 export function onLabFileSelected(input) {
   const file = input.files && input.files[0];
   if (!file) return;
+  const now = new Date();
+  const dateLabel = now.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+  lastManualLabUpload = { dateLabel, fileName: file.name };
+  updateLabsHeroDate();
   const note = document.getElementById('lab-upload-note');
-  note.textContent = `Archivo original preservado: ${file.name} · Pendiente de revisión`;
-  note.classList.remove('hidden');
+  if (note) {
+    note.textContent = `Archivo original preservado: ${file.name} · Subido el ${dateLabel}`;
+    note.classList.remove('hidden');
+  }
 }
 
 let activeAdhHistoryFilter = '';
@@ -226,7 +522,27 @@ function renderAdhDashboard() {
         <div class="sym-collapse-inner">
           <div class="adh-philly-wrap">
             <button type="button" class="adh-philly-prompt" onclick="expandSeguimientoDashboard(event)" aria-label="Philip: Haga clic para ver sus estadísticas de adherencia">
-              <img src="assets/img/mascot.png" alt="Philip" class="adh-philly-avatar" />
+              <span class="philly-rig adh-philly-avatar" data-philly-mood="cheer" aria-hidden="true">
+                <span class="philly-ground"></span>
+                <span class="philly-sparkles">
+                  <span class="philly-sp philly-sp-1"></span>
+                  <span class="philly-sp philly-sp-2"></span>
+                  <span class="philly-sp philly-sp-3"></span>
+                </span>
+                <span class="philly-actor">
+                  <img src="assets/img/philly/legs.png" alt="" class="philly-layer philly-legs" draggable="false" />
+                  <span class="philly-torso">
+                    <img src="assets/img/philly/wave-arm.png" alt="" class="philly-layer philly-wave-arm" draggable="false" />
+                    <img src="assets/img/philly/side-arm.png" alt="" class="philly-layer philly-side-arm" draggable="false" />
+                    <img src="assets/img/philly/body.png" alt="" class="philly-layer philly-body" draggable="false" />
+                    <span class="philly-ticks">
+                      <img src="assets/img/philly/tick-1.png" alt="" class="philly-layer philly-tick philly-tick-1" draggable="false" />
+                      <img src="assets/img/philly/tick-2.png" alt="" class="philly-layer philly-tick philly-tick-2" draggable="false" />
+                      <img src="assets/img/philly/tick-3.png" alt="" class="philly-layer philly-tick philly-tick-3" draggable="false" />
+                    </span>
+                  </span>
+                </span>
+              </span>
               <span class="adh-philly-bubble">
                 <strong>Philip</strong>
                 <span>Haga clic para ver sus estadísticas de adherencia</span>
@@ -344,18 +660,18 @@ function renderAdhDashboard() {
   const rxKeys = RX_DATA.map(r => r.code).join(',');
   const existingSvg = document.getElementById('adh-multi-svg');
   if (!existingSvg || existingSvg.dataset.rxKeys !== rxKeys) {
-    const arcsHtml = segments.map(s => `
-      <g class="adh-seg-group ${s.isSel ? 'selected' : ''} ${s.isDimmed ? 'dimmed' : ''}" data-rx-code="${s.rx.code}" onclick="selectSeguimientoRxArc('${s.rx.code}', event)" style="cursor:pointer;">
+    const arcsHtml = segments.map((s, idx) => `
+      <g class="adh-seg-group ${s.isSel ? 'selected' : ''} ${s.isDimmed ? 'dimmed' : ''}" data-rx-code="${s.rx.code}" style="--seg-delay:${idx * 180}ms;cursor:pointer;" onclick="selectSeguimientoRxArc('${s.rx.code}', event)">
         <title>${s.rx.title || s.rx.code} (${s.rx.code}): ${s.pct}% (${s.taken}/${s.total})</title>
-        <path class="adh-seg-fill" d="${s.fillPath}" style="stroke:${s.pal.color};" />
+        <path class="adh-seg-fill" pathLength="100" d="${s.fillPath}" style="stroke:${s.pal.color};" />
       </g>
     `).join('');
 
     ringHost.innerHTML = `
       <div class="adh-ring-stage ${segExpanded ? '' : 'is-pulsing'}" onclick="expandSeguimientoDashboard(event)" role="button" tabindex="0" aria-label="Adherencia global ${globalPct}%. Haga clic para ver sus estadísticas de adherencia" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();expandSeguimientoDashboard(event);}">
         <span class="adh-click-ripple" aria-hidden="true"></span>
-        <svg id="adh-multi-svg" class="adh-multi-svg" data-rx-keys="${rxKeys}" viewBox="0 0 320 320" role="img" aria-label="Gráfica circular de adherencia ${globalPct}%">
-          <circle class="adh-base-ring" cx="${cx}" cy="${cy}" r="${R}" />
+        <svg id="adh-multi-svg" class="adh-multi-svg" data-rx-keys="${rxKeys}" data-target-pct="${globalPct}" viewBox="0 0 320 320" role="img" aria-label="Gráfica circular de adherencia ${globalPct}%">
+          <circle class="adh-base-ring" pathLength="100" cx="${cx}" cy="${cy}" r="${R}" />
           ${arcsHtml}
         </svg>
         <div class="adh-hero-center">
@@ -378,6 +694,7 @@ function renderAdhDashboard() {
     const pillEl = ringHost.querySelector('.adh-hero-pill small');
     if (pillEl) pillEl.textContent = `${totalTaken}/${totalScheduled} dosis`;
     existingSvg.setAttribute('aria-label', `Gráfica circular de adherencia ${globalPct}%`);
+    existingSvg.dataset.targetPct = String(globalPct);
 
     segments.forEach(s => {
       const grp = existingSvg.querySelector(`.adh-seg-group[data-rx-code="${s.rx.code}"]`);
@@ -496,16 +813,23 @@ export function renderAdherencia() {
   renderAdhDashboard();
   renderUncertainDoses();
 
+  const totalTaken = ADH_HISTORY.filter(h => h.status === 'Tomada').length;
+  const totalUnc = ADH_HISTORY.filter(h => h.status === 'Incertidumbre').length;
+  const totalMissed = ADH_HISTORY.filter(h => h.status === 'No tomada').length;
+
   const filtersEl = document.getElementById('adh-history-filters');
   if (filtersEl) {
     const opts = [
-      { label: 'Todas', val: '' },
-      { label: 'Tomada', val: 'Tomada' },
-      { label: 'Incertidumbre', val: 'Incertidumbre' },
-      { label: 'No tomada', val: 'No tomada' },
+      { label: 'Todas', val: '', n: ADH_HISTORY.length },
+      { label: 'Tomada', val: 'Tomada', n: totalTaken },
+      { label: 'Incertidumbre', val: 'Incertidumbre', n: totalUnc },
+      { label: 'No tomada', val: 'No tomada', n: totalMissed },
     ];
     filtersEl.innerHTML = opts.map(o => `
-      <button type="button" class="seg-zone-pill ${activeAdhHistoryFilter === o.val ? 'active' : ''}" onclick="setAdhHistoryFilter('${o.val}')">${o.label}</button>
+      <button type="button" class="seg-zone-pill ${activeAdhHistoryFilter === o.val ? 'active' : ''}" onclick="setAdhHistoryFilter('${o.val}')">
+        <span>${o.label}</span>
+        <span class="seg-pill-count">${o.n}</span>
+      </button>
     `).join('');
   }
 
@@ -513,19 +837,37 @@ export function renderAdherencia() {
   if (!listEl) return;
   const items = ADH_HISTORY.filter(h => !activeAdhHistoryFilter || h.status === activeAdhHistoryFilter);
   if (!items.length) {
-    listEl.innerHTML = '<div class="seg-sym-empty">No hay registros en esta categoría.</div>';
+    listEl.innerHTML = `
+      <div class="seg-sym-empty">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+        <span>No hay registros en esta categoría.</span>
+      </div>`;
     return;
   }
 
-  listEl.innerHTML = items.map(h => `
-    <div class="list-row">
-      <div class="list-row-body">
-        <div class="list-row-title">${h.when}</div>
-        <div class="list-row-sub">${h.med}</div>
-      </div>
-      <span class="pill ${h.tone}">${h.status}</span>
-    </div>
-  `).join('');
+  listEl.innerHTML = items.map(h => {
+    const isTaken = h.status === 'Tomada';
+    const isUnc = h.status === 'Incertidumbre';
+    const stateCls = isTaken ? 'is-taken' : (isUnc ? 'is-unc' : 'is-missed');
+    const icoSvg = isTaken
+      ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : (isUnc
+        ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="12" x2="17" y2="12"/></svg>');
+    const pillCls = isTaken ? 'hist-pill-taken' : 'hist-pill-muted';
+    return `
+      <article class="hist-item ${stateCls}">
+        <span class="hist-item-ico ${stateCls}" aria-hidden="true">${icoSvg}</span>
+        <div class="hist-item-body">
+          <div class="hist-item-med">${h.med}</div>
+          <div class="hist-item-when">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span>${h.when}</span>
+          </div>
+        </div>
+        <span class="hist-status-pill ${pillCls}">${h.status}</span>
+      </article>`;
+  }).join('');
 }
 
 export function registrarToma(estado) {
@@ -549,6 +891,61 @@ export function registrarToma(estado) {
 }
 
 let activeSymptomZoneFilter = '';
+let adhIntroTimer = null;
+let adhCountRaf = null;
+
+export function playSeguimientoChartIntro() {
+  const stage = document.querySelector('#adh-ring-host .adh-ring-stage');
+  const svg = document.getElementById('adh-multi-svg');
+  const pctEl = document.querySelector('#adh-ring-host .adh-hero-pct');
+  if (!stage || !svg) return;
+
+  if (adhIntroTimer) {
+    clearTimeout(adhIntroTimer);
+    adhIntroTimer = null;
+  }
+  if (adhCountRaf) {
+    cancelAnimationFrame(adhCountRaf);
+    adhCountRaf = null;
+  }
+
+  const targetPct = Math.max(0, Math.min(100, Number(svg.dataset.targetPct || 0)));
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    if (pctEl) pctEl.textContent = `${targetPct}%`;
+    return;
+  }
+
+  stage.classList.remove('is-entering');
+  void stage.offsetWidth;
+  stage.classList.add('is-entering');
+
+  const segCount = svg.querySelectorAll('.adh-seg-group').length;
+  const durationMs = 1550 + Math.max(0, segCount - 1) * 180;
+
+  if (pctEl) {
+    const countDuration = 1400;
+    const start = performance.now();
+    pctEl.textContent = '0%';
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / countDuration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      pctEl.textContent = `${Math.round(targetPct * eased)}%`;
+      if (t < 1) {
+        adhCountRaf = requestAnimationFrame(step);
+      } else {
+        pctEl.textContent = `${targetPct}%`;
+        adhCountRaf = null;
+      }
+    };
+    adhCountRaf = requestAnimationFrame(step);
+  }
+
+  adhIntroTimer = setTimeout(() => {
+    stage.classList.remove('is-entering');
+    adhIntroTimer = null;
+  }, durationMs + 120);
+}
 
 export function switchSeguimientoTab(tab) {
   const valid = ['adherencia', 'historial', 'sintomas'];
@@ -559,6 +956,11 @@ export function switchSeguimientoTab(tab) {
   });
   if (target === 'sintomas') renderSeguimientoSintomas();
   if (target === 'adherencia' || target === 'historial') renderAdherencia();
+  if (target === 'adherencia') playSeguimientoChartIntro();
+  if (window.setPhillyMood) {
+    const mood = target === 'sintomas' ? 'empathy' : (target === 'historial' ? 'reading' : 'cheer');
+    window.setPhillyMood(mood);
+  }
 }
 
 export function setSymptomZoneFilter(zone) {
@@ -584,7 +986,7 @@ export function renderSeguimientoSintomas() {
     filtersEl.innerHTML = zones.map(z => {
       const val = z === 'Todas' ? '' : z;
       const isAct = activeSymptomZoneFilter === val;
-      return `<button type="button" class="seg-zone-pill ${isAct ? 'active' : ''}" onclick="setSymptomZoneFilter('${val.replace(/'/g, "\\'")}')">${z}</button>`;
+      return `<button type="button" class="seg-zone-pill ${isAct ? 'active' : ''}" onclick="setSymptomZoneFilter('${val.replace(/'/g, "\\'")}')"><span>${z}</span></button>`;
     }).join('');
   }
 
@@ -599,36 +1001,46 @@ export function renderSeguimientoSintomas() {
   });
 
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="seg-sym-empty">No hay síntomas registrados para este filtro.</div>';
+    listEl.innerHTML = `
+      <div class="seg-sym-empty">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>No hay síntomas registrados para este filtro.</span>
+        <button type="button" class="btn btn-sm" onclick="selectPlusAction('symptom')">Registrar síntoma</button>
+      </div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map(entry => {
-    const iconUrl = entry.icon || 'assets/icons/svg/outline/body/body.svg';
     const tags = (entry.sintomas || []).map(s => `<span class="seg-sym-tag">${s}</span>`).join('');
-    const medBadge = entry.medicamento
-      ? `<span class="pill pill-warn">Asociado a: ${entry.medicamento}</span>`
-      : '<span class="pill pill-neutral">Sin medicamento asociado</span>';
+    const medsList = Array.isArray(entry.medicamentos) && entry.medicamentos.length
+      ? entry.medicamentos
+      : (entry.medicamento ? String(entry.medicamento).split(',').map(m => m.trim()).filter(Boolean) : []);
+    const medBadge = medsList.length
+      ? `<span class="seg-med-label">Síntoma después de tomar:</span>` +
+        medsList.map(m => `<span class="seg-med-chip is-linked"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg><span>${m}</span></span>`).join('')
+      : '<span class="seg-med-chip is-none">Sin medicamento asociado</span>';
     const photoHtml = entry.fotoDataUrl
       ? `<div class="seg-sym-photo"><img src="${entry.fotoDataUrl}" alt="Evidencia en ${entry.zona}" /><span>${entry.fotoNombre || 'Evidencia fotográfica'}</span></div>`
       : (entry.fotoNombre ? `<div class="list-row-sub">Foto adjunta: ${entry.fotoNombre}</div>` : '');
 
     return `
       <article class="seg-sym-entry">
-        <div class="seg-sym-icon">
-          <span class="hi-icon" style="--hi-url: url('${iconUrl}')"></span>
-        </div>
         <div class="seg-sym-body">
           <div class="seg-sym-top">
             <div class="seg-sym-meta">
-              <span class="pill pill-info">${entry.zona}</span>
-              <span class="list-row-sub">${entry.fecha} · ${entry.hora}</span>
+              <span class="seg-zone-badge">${entry.zona}</span>
+              <span class="seg-sym-time">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span>${entry.fecha} · ${entry.hora}</span>
+              </span>
             </div>
-            <button type="button" class="seg-del-btn" title="Eliminar registro" aria-label="Eliminar registro" onclick="deleteSymptomEntry('${entry.id}')">×</button>
+            <button type="button" class="seg-del-btn" title="Eliminar registro" aria-label="Eliminar registro" onclick="deleteSymptomEntry('${entry.id}')">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
           <div class="seg-sym-tags">${tags}</div>
           ${entry.detalle ? `<p class="seg-sym-desc">${entry.detalle}</p>` : ''}
-          <div>${medBadge}</div>
+          <div class="seg-sym-tags">${medBadge}</div>
           ${photoHtml}
         </div>
       </article>
@@ -653,33 +1065,42 @@ export function renderPerfil() {
   const renderRows = (rows) => rows.map(([label, value, isBadge]) => `
     <div class="perfil-kv-row">
       <span class="perfil-kv-lbl">${label}</span>
-      <span class="perfil-kv-val">${isBadge ? `<span class="pill pill-ok">${value}</span>` : value}</span>
+      <span class="perfil-kv-val">${isBadge ? `<span class="perfil-state-pill">${value}</span>` : value}</span>
     </div>
   `).join('');
 
   host.innerHTML = `
-    <div class="card perfil-hero">
-      <div class="perfil-hero-left">
-        <span class="avatar perfil-hero-avatar">${p.avatar}</span>
-        <div class="perfil-hero-meta">
-          <div class="perfil-hero-title">
-            <h2>${p.nombre}</h2>
-            <span class="pill pill-ok">${eps.entidad}</span>
+    <div class="clin-hero">
+      <div class="clin-hero-top">
+        <div class="clin-hero-brand">
+          <span class="avatar perfil-hero-avatar">${p.avatar}</span>
+          <div>
+            <div class="perfil-hero-title">
+              <h1 class="clin-hero-title">${p.nombre}</h1>
+              <span class="clin-hero-pill">${eps.entidad}</span>
+            </div>
+            <div class="clin-hero-sub">${p.documento} · ${p.edad} · Grupo ${p.grupoSanguineo} · ${p.ciudad}</div>
           </div>
-          <div class="list-row-sub">${p.documento} · ${p.edad} · Grupo ${p.grupoSanguineo} · ${p.ciudad}</div>
         </div>
+        <button type="button" class="cfg-hero-link" onclick="exportGeneralInfo()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Exportar PDF</span>
+        </button>
       </div>
-      <button type="button" class="btn btn-teal btn-sm" onclick="exportGeneralInfo()">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Exportar PDF resumen
-      </button>
     </div>
 
+    <div id="perfil-export-note" class="perfil-export-note hidden"></div>
+
     <div class="perfil-grid">
-      <div class="card">
-        <div class="card-head">
-          <h2>Información personal</h2>
-          <span class="pill pill-neutral">Verificada</span>
+      <article class="perfil-card">
+        <div class="perfil-card-head">
+          <div class="perfil-head-left">
+            <span class="perfil-head-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <h2>Información personal</h2>
+          </div>
+          <span class="perfil-tag-pill">Verificada</span>
         </div>
         <div class="perfil-kv-list">
           ${renderRows([
@@ -693,12 +1114,17 @@ export function renderPerfil() {
             ['Contacto de emergencia', p.contactoEmergencia],
           ])}
         </div>
-      </div>
+      </article>
 
-      <div class="card">
-        <div class="card-head">
-          <h2>EPS y cobertura</h2>
-          <span class="pill pill-ok">${eps.estado}</span>
+      <article class="perfil-card">
+        <div class="perfil-card-head">
+          <div class="perfil-head-left">
+            <span class="perfil-head-ico is-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <h2>EPS y cobertura</h2>
+          </div>
+          <span class="perfil-state-pill">${eps.estado}</span>
         </div>
         <div class="perfil-kv-list">
           ${renderRows([
@@ -712,21 +1138,7 @@ export function renderPerfil() {
             ['Última sincronización', eps.ultimaSincronizacion],
           ])}
         </div>
-      </div>
-    </div>
-
-    <div class="card perfil-export-card">
-      <div class="list-row" style="padding:0; border-bottom:none;">
-        <div class="list-row-body">
-          <div class="list-row-title">Resumen general en PDF</div>
-          <div class="list-row-sub">Genera un documento PDF con tu información personal, afiliación EPS, prescripciones activas, citas, adherencia y síntomas.</div>
-          <div id="perfil-export-note" class="field-hint hidden" style="color:var(--teal);margin-top:0.35rem;"></div>
-        </div>
-        <button type="button" class="btn btn-teal" onclick="exportGeneralInfo()">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Exportar PDF
-        </button>
-      </div>
+      </article>
     </div>
   `;
 }

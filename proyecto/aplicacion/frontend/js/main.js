@@ -87,6 +87,7 @@ async function boot() {
       ui.closeModalById('modal-doc-viewer');
       ui.closeModalById('modal-doc-folder');
       ui.closeModalById('modal-create-folder');
+      ui.closeModalById('modal-lab-viewer');
     }
   });
 

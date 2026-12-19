@@ -1,43 +1,58 @@
 <section id="view-configuracion" class="view-panel">
-          <div class="page-head compact">
-            <div>
-              <h1>Configuración</h1>
-              <p class="page-sub">Perfil activo, apariencia e idioma de la aplicación.</p>
+          <div class="clin-shell">
+            <div class="clin-hero">
+              <div class="clin-hero-top">
+                <div class="clin-hero-brand">
+                  <span class="avatar cfg-hero-avatar" id="cfg-avatar">VR</span>
+                  <div>
+                    <h1 class="clin-hero-title">Configuración</h1>
+                    <div class="clin-hero-sub"><span id="cfg-user-name">Valentina Rojas</span> · <span id="cfg-user-role">Paciente</span></div>
+                  </div>
+                </div>
+                <button type="button" class="cfg-hero-link" onclick="navigate('perfil')">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>Ver mi perfil</span>
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="list-row" style="padding:0; border-bottom:none;">
-              <span class="avatar" id="cfg-avatar" style="width:44px;height:44px;font-size:1rem;">VR</span>
-              <div class="list-row-body">
-                <div class="list-row-title" id="cfg-user-name">Valentina Rojas</div>
-                <div class="list-row-sub" id="cfg-user-role">Paciente</div>
+            <section class="seg-open-section">
+              <div class="seg-open-head-block">
+                <div class="seg-title-row">
+                  <h2>Preferencias</h2>
+                </div>
+                <p class="seg-open-sub">Personaliza la apariencia y el idioma de tu cuenta.</p>
               </div>
-            </div>
-          </div>
 
-          <div class="card">
-            <div class="row-list">
-              <div class="list-row">
-                <div class="list-row-body">
-                  <div class="list-row-title">Modo oscuro</div>
-                  <div class="list-row-sub">Cambia entre fondo claro y fondo oscuro.</div>
+              <div class="cfg-list">
+                <div class="cfg-row">
+                  <span class="cfg-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  </span>
+                  <div class="cfg-row-body">
+                    <div class="cfg-row-title">Modo oscuro</div>
+                    <div class="cfg-row-sub">Cambia entre fondo claro y fondo oscuro.</div>
+                  </div>
+                  <label class="switch" title="Modo oscuro">
+                    <input type="checkbox" id="cfg-dark-toggle" onchange="toggleDark()" />
+                    <span class="slider"></span>
+                  </label>
                 </div>
-                <label class="switch" title="Modo oscuro">
-                  <input type="checkbox" id="cfg-dark-toggle" onchange="toggleDark()" />
-                  <span class="slider"></span>
-                </label>
+
+                <div class="cfg-row">
+                  <span class="cfg-ico is-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  </span>
+                  <div class="cfg-row-body">
+                    <div class="cfg-row-title">Idioma</div>
+                    <div class="cfg-row-sub">Selecciona el idioma de la interfaz.</div>
+                  </div>
+                  <div class="subtabs cfg-lang-tabs">
+                    <button type="button" class="subtab-btn active" id="cfg-lang-es" onclick="setLang('es')">ES</button>
+                    <button type="button" class="subtab-btn" id="cfg-lang-en" onclick="setLang('en')">EN</button>
+                  </div>
+                </div>
               </div>
-              <div class="list-row">
-                <div class="list-row-body">
-                  <div class="list-row-title">Idioma</div>
-                  <div class="list-row-sub">Selecciona el idioma de la interfaz.</div>
-                </div>
-                <div class="subtabs">
-                  <button type="button" class="subtab-btn active" id="cfg-lang-es" onclick="setLang('es')">ES</button>
-                  <button type="button" class="subtab-btn" id="cfg-lang-en" onclick="setLang('en')">EN</button>
-                </div>
-              </div>
-            </div>
+            </section>
           </div>
         </section>

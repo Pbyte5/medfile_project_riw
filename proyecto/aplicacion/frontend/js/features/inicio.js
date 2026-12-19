@@ -1,9 +1,33 @@
 /* Vista Inicio del paciente y modal detalle de medicamento */
 import { state, HOME_MEDS, MED_FORM_SVG, ADH_HISTORY } from '../core/state.js';
+
+export function renderHomeMedHearts() {
+  const host = document.getElementById('home-med-hearts');
+  if (!host) return;
+  const total = HOME_MEDS.length;
+  const taken = HOME_MEDS.filter(m => m.tomadaHoy).length;
+  const pct = total ? Math.round((taken / total) * 100) : 0;
+  host.innerHTML = `
+    <svg class="pt-mini-ring" viewBox="0 0 28 28" width="22" height="22" role="img" aria-label="${taken} de ${total} tomas completadas">
+      <circle class="pt-mini-ring-track" cx="14" cy="14" r="10.5" fill="none" stroke-width="3.4"/>
+      <circle class="pt-mini-ring-fill" cx="14" cy="14" r="10.5" fill="none" stroke-width="3.4" pathLength="100" stroke-dasharray="${pct} 100" stroke-linecap="round" transform="rotate(-90 14 14)"/>
+    </svg>
+    <span class="pt-pills-label">${taken}/${total} tomas</span>
+  `;
+}
+
 export function renderHomeMeds() {
+  renderHomeMedHearts();
   const list = document.getElementById('home-meds-list');
   if (!list) return;
   const siguientes = HOME_MEDS.filter(m => !m.tomadaHoy);
+  const allDone = !siguientes.length && HOME_MEDS.length > 0;
+  const heroRig = document.querySelector('#view-inicio .pt-hero-mascot .philly-rig');
+  if (heroRig) heroRig.dataset.phillyMood = allDone ? 'victory' : 'relaxed';
+  if (document.getElementById('view-inicio')?.classList.contains('active')) {
+    const fabRig = document.querySelector('#ai-fab .philly-rig');
+    if (fabRig) fabRig.dataset.phillyMood = allDone ? 'victory' : 'relaxed';
+  }
   if (!siguientes.length) {
     list.innerHTML = `
       <div class="pt-med-card done" style="justify-content:space-between;">
@@ -24,7 +48,7 @@ export function renderHomeMeds() {
           <span class="pt-med-pauta">${m.chips.join(' · ')}</span>
         </span>
       </button>
-      <button type="button" class="pt-confirm-btn" onclick="toggleMedTaken('${m.id}')">Confirmar toma</button>
+      <button type="button" class="pt-confirm-btn" onclick="toggleMedTaken('${m.id}')">Confirmar</button>
     </div>
   `).join('');
 }
@@ -38,6 +62,21 @@ export function toggleMedTaken(id) {
     : Math.max(0, m.tomadasMes - 1);
   m.trazabilidad[2] = { label: 'Aplicado', sub: m.tomadaHoy ? 'Confirmado hoy' : 'Sin confirmar hoy', done: m.tomadaHoy };
   renderHomeMeds();
+  const ring = document.querySelector('#home-med-hearts .pt-mini-ring');
+  if (ring) {
+    ring.classList.remove('just-updated');
+    void ring.getBoundingClientRect();
+    ring.classList.add('just-updated');
+  }
+  if (m.tomadaHoy) {
+    document.querySelectorAll('#view-inicio .pt-hero-mascot .philly-rig, #ai-fab .philly-rig').forEach((rig) => {
+      rig.classList.remove('is-celebrating');
+      void rig.getBoundingClientRect();
+      rig.classList.add('is-celebrating');
+      clearTimeout(rig._phillyTimer);
+      rig._phillyTimer = setTimeout(() => rig.classList.remove('is-celebrating'), 1200);
+    });
+  }
   window.renderHorario();
   if (window.renderAdherencia) window.renderAdherencia();
 }

@@ -1,13 +1,24 @@
 <section id="view-citas" class="view-panel">
-          <div class="page-head compact">
-            <div>
-              <h1>Citas</h1>
+          <div class="clin-shell">
+            <div class="clin-hero">
+              <div class="clin-hero-top">
+                <div class="clin-hero-brand">
+                  <span class="clin-hero-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </span>
+                  <div>
+                    <h1 class="clin-hero-title">Citas</h1>
+                    <div class="clin-hero-sub" id="citas-hero-sub">Agenda médica importada de tu EPS/IPS</div>
+                  </div>
+                </div>
+              </div>
+              <div id="citas-spotlight"></div>
             </div>
-          </div>
-          <div class="info-banner">
-            <span>Integración de solo lectura: MedFiles no crea citas, agenda ni cancela registros institucionales.</span>
-          </div>
-          <div class="card">
-            <div id="citas-list" class="row-list"></div>
+
+            <div class="clin-toolbar">
+              <div id="citas-filters" class="clin-filters" role="tablist" aria-label="Filtrar citas por estado"></div>
+            </div>
+
+            <div id="citas-list" class="citas-list"></div>
           </div>
         </section>

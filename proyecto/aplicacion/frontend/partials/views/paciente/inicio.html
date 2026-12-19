@@ -1,13 +1,35 @@
 <section id="view-inicio" class="view-panel active">
           <div class="pt-head pt-hero-banner">
-            <div>
+            <div class="pt-hero-copy">
               <h1 data-i18n="greeting">Buenos días, Valentina</h1>
               <p class="pt-date" data-i18n="greetingDate">Martes, 18 de mayo</p>
+              <div id="home-med-hearts" class="pt-hero-pills" aria-live="polite"></div>
             </div>
-            <button type="button" class="pt-cal-shortcut" onclick="navigate('horario')" title="Horario / Calendario">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>Horario / Calendario</span>
-            </button>
+            <div class="pt-hero-mascot-wrap">
+              <button type="button" class="pt-hero-mascot" onclick="toggleAI()" aria-label="Abrir asistente Philly" title="Hablar con Philly">
+                <span class="philly-rig" aria-hidden="true">
+                  <span class="philly-ground"></span>
+                  <span class="philly-sparkles">
+                    <span class="philly-sp philly-sp-1"></span>
+                    <span class="philly-sp philly-sp-2"></span>
+                    <span class="philly-sp philly-sp-3"></span>
+                  </span>
+                  <span class="philly-actor">
+                    <img src="assets/img/philly/legs.png" alt="" class="philly-layer philly-legs" draggable="false" />
+                    <span class="philly-torso">
+                      <img src="assets/img/philly/wave-arm.png" alt="" class="philly-layer philly-wave-arm" draggable="false" />
+                      <img src="assets/img/philly/side-arm.png" alt="" class="philly-layer philly-side-arm" draggable="false" />
+                      <img src="assets/img/philly/body.png" alt="" class="philly-layer philly-body" draggable="false" />
+                      <span class="philly-ticks">
+                        <img src="assets/img/philly/tick-1.png" alt="" class="philly-layer philly-tick philly-tick-1" draggable="false" />
+                        <img src="assets/img/philly/tick-2.png" alt="" class="philly-layer philly-tick philly-tick-2" draggable="false" />
+                        <img src="assets/img/philly/tick-3.png" alt="" class="philly-layer philly-tick philly-tick-3" draggable="false" />
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+            </div>
           </div>
 
           <!-- 1. SECCIÓN PRINCIPAL ARRIBA: SIGUIENTES TOMAS -->

@@ -52,6 +52,7 @@ export async function loadAllPartials() {
       'partials/modals/quick-doc.html',
       'partials/modals/doc-viewer.html',
       'partials/modals/doc-folder.html',
+      'partials/modals/lab-viewer.html',
     ]),
     mountGroup('mount-assistant', ['partials/assistant/lumi.html']),
   ]);
